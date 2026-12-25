@@ -9,7 +9,7 @@ use gpui_template_core::{AppearanceChoice, LanguageChoice, Settings};
 use crate::app::App;
 use crate::stage;
 
-const OUT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/out");
+const PACKAGE: &str = env!("CARGO_MANIFEST_DIR");
 const START: Settings = Settings {
     language: LanguageChoice::Zh,
     appearance: AppearanceChoice::Light,
@@ -44,7 +44,7 @@ fn run(flows: &[Flow]) -> Result<bool> {
     let mut all_passed = true;
     for flow in chosen {
         let started = Instant::now();
-        let out = Path::new(OUT).join(flow.name);
+        let out = Path::new(PACKAGE).join("out").join(flow.name);
         let result = play(flow, &program, &out);
         let took = started.elapsed().as_secs_f32();
         match result {
