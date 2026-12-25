@@ -1,0 +1,28 @@
+# GPUI Template
+
+用純 Rust 和 GPUI 快速開新桌面 app 的範本。
+
+## 開發規則
+共用的流程與規則（grill-me → pstack、TDD、worktree、PR、實測、不寫註解）見 Home（`../`）的 `docs/workflow.md` 和 `docs/coding-standards.md`。skills 在 Home 的 `.claude/skills/`，session 從 Home 開。這裡只寫本專案專屬的：
+- 測試：`cargo test --workspace --locked`。UI 測試不開視窗。
+- 不在 user 的桌面直接 `cargo run`，會跳出視窗、搶走焦點。
+- GPUI 和 gpui-kit 的寫法對照 `~/.cargo/registry/src/` 裡鎖定版本的原始碼，不看 main 分支，也不憑記憶。
+- 測試檔不能 `use gpui_kit::*`：會蓋掉 Rust 的 `#[test]`，編譯器只說 `recursion limit reached`。
+- 範本自己的維護方式見 `TEMPLATE.md`。
+
+## 技術路線
+- Rust 1.101.0、`gpui-kit = "=1.1.0"`（內含 GPUI 0.3.0），版本鎖死，升級一律手動開 PR。
+- `crates/core` 放邏輯，不能依賴 GPUI；`crates/app` 放畫面。
+- 介面文字一律 `tr!("中文", "English")`、`trf!`，畫面再 `.to(cx.lang())`。
+- 規格：`docs/specs/2026-12-25-gpui-template-design.md`；計畫：`docs/plans/2026-12-25-gpui-template.md`；小樣：`design/gpui-template-demo.html`（選 B）。
+
+## 目前進度
+- 2026-12-25 建 repo，規格和計畫從 Home 搬進來。
+
+## 下一階段
+照計畫的順序，一項一個 PR：
+1. 骨架（`feat/skeleton`）
+2. e2e（`feat/e2e`）。第一步先確認 GitHub 的 Windows、Mac 能不能開視窗截圖
+3. 檢查（`feat/checks`）
+4. log 和 panic（`feat/logging`）
+5. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
