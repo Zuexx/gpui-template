@@ -70,8 +70,7 @@ fn log_panics() {
 fn to_files(logger: Logger, folder: &Path) -> Logger {
     let name = FileSpec::default()
         .directory(folder)
-        .basename(env!("CARGO_PKG_NAME"))
-        .suppress_timestamp();
+        .basename(env!("CARGO_PKG_NAME"));
     logger
         .log_to_file(name)
         .append()
