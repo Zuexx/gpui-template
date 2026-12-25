@@ -201,6 +201,20 @@ fn what_goes_into_a_translation_must_be_translated_too() {
 }
 
 #[test]
+fn the_name_of_the_app_is_the_same_in_every_language() {
+    let name = r#"pub const APP_NAME: &str = "小鎮";"#;
+    assert_eq!(rules(SCREEN, name), []);
+    for text in [
+        r#"const TITLE: &str = "小鎮";"#,
+        r#"let APP_NAME: &str = "小鎮";"#,
+        r#"const APP_NAME: &[&str] = &["小鎮"];"#,
+        r#"const APP_NAME: &str = "Town"; f("小鎮");"#,
+    ] {
+        assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
+    }
+}
+
+#[test]
 fn only_what_the_user_sees_must_be_translated() {
     let text = "a(\"設定\");";
     for file in [
