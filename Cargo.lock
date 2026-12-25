@@ -848,15 +848,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "btoi"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b5ab9db53bcda568284df0fd39f6eac24ad6f7ba7ff1168b9e76eba6576b976"
-dependencies = [
- "num-traits",
-]
-
-[[package]]
 name = "built"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2888,7 +2879,6 @@ dependencies = [
  "dirs 6.0.0",
  "serde",
  "serde_json",
- "shakmaty",
  "tempfile",
  "thiserror 2.0.24",
 ]
@@ -6633,19 +6623,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
-]
-
-[[package]]
-name = "shakmaty"
-version = "0.30.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "112f34413cdc32e9c15d74798cd57583bfc228c42e8dd30570d1af62305fcdc4"
-dependencies = [
- "arrayvec",
- "bitflags 2.13.2",
- "btoi",
- "nohash-hasher",
- "serde",
 ]
 
 [[package]]
