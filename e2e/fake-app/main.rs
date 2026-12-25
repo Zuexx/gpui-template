@@ -10,6 +10,8 @@ fn main() {
     }
     #[cfg(windows)]
     eprintln!("on the desktop {}", desktop());
+    #[cfg(target_os = "macos")]
+    eprintln!("open files: {:?}", open_files());
     let mut exit_code = 0;
     for line in std::io::stdin().lock().lines() {
         let line = line.unwrap();
@@ -25,6 +27,14 @@ fn main() {
             std::process::exit(exit_code);
         }
     }
+}
+
+#[cfg(target_os = "macos")]
+fn open_files() -> std::collections::BTreeSet<u32> {
+    std::fs::read_dir("/dev/fd")
+        .unwrap()
+        .map(|file| file.unwrap().file_name().to_str().unwrap().parse().unwrap())
+        .collect()
 }
 
 #[cfg(windows)]

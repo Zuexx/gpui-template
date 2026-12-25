@@ -1,9 +1,12 @@
 use std::io::{PipeReader, PipeWriter};
-use std::process::{Child, Command};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use anyhow::{Context as _, Result};
 
 use super::{Disturbance, Launch};
+
+static INHERITABLE_PIPES_ARE_OPEN: Mutex<()> = Mutex::new(());
 
 pub struct Stage;
 
@@ -17,6 +20,7 @@ impl Stage {
     }
 
     pub fn launch(&self, launch: Launch) -> Result<(Process, PipeWriter, PipeReader)> {
+        let _until_it_has_started = no_other_process_starts();
         let (app_in, to_app) = std::io::pipe()?;
         let (from_app, app_out) = std::io::pipe()?;
         let mut command = Command::new(&launch.program);
@@ -63,9 +67,22 @@ fn front_process() -> Option<u32> {
 }
 
 fn lsappinfo(arguments: &[&str]) -> Option<String> {
-    let output = Command::new("/usr/bin/lsappinfo")
+    let mut command = Command::new("/usr/bin/lsappinfo");
+    command
         .args(arguments)
-        .output()
-        .ok()?;
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let started = {
+        let _until_it_has_started = no_other_process_starts();
+        command.spawn()
+    };
+    let output = started.ok()?.wait_with_output().ok()?;
     String::from_utf8(output.stdout).ok()
+}
+
+fn no_other_process_starts() -> MutexGuard<'static, ()> {
+    INHERITABLE_PIPES_ARE_OPEN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
