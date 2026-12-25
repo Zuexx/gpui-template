@@ -220,3 +220,49 @@ fn only_what_the_user_sees_must_be_translated() {
         assert_eq!(rules(file, text), [], "{file}");
     }
 }
+
+#[test]
+fn silencing_a_rule_is_found_however_it_is_written() {
+    for text in [
+        "#[allow(clippy::unwrap_used)]\nfn f() {}",
+        "#![allow(dead_code)]",
+        "#[expect(dead_code, reason = \"later\")]\nfn f() {}",
+        "# [ allow (dead_code) ]\nfn f() {}",
+        "#[r#allow(dead_code)]\nfn f() {}",
+        "#[cfg_attr(windows, allow(dead_code))]\nfn f() {}",
+        "#![cfg_attr(any(a, b), inline, cfg_attr(c, expect(dead_code)))]",
+        "macro_rules! m { () => { #[allow(dead_code)] fn f() {} } }",
+    ] {
+        assert_eq!(rules(ANY, text), [Rule::SilencedLint], "{text}");
+        assert_eq!(rules("crates/app/tests/ui/any.rs", text).len(), 1, "{text}");
+    }
+    let text = "fn a() {}\n    #[allow(dead_code)]\nfn b() {}";
+    assert_eq!(places(ANY, text), [(2, 7)]);
+}
+
+#[test]
+fn what_only_looks_like_silencing_is_allowed() {
+    for text in [
+        "fn f() { x.expect(\"why\"); allow(1); }",
+        "#[cfg(allow)]\nfn f() {}",
+        "#[deny(dead_code)]\nfn f() {}",
+        "#[should_panic(expected = \"allow(x)\")]\nfn f() {}",
+        "#[serde(expect(x))]\nstruct S;",
+        "let s = \"#[allow(dead_code)]\";",
+        "fn f() { #[cfg(windows)] allow(1); }",
+    ] {
+        assert_eq!(rules(ANY, text), [], "{text}");
+    }
+}
+
+#[test]
+fn problems_are_reported_from_top_to_bottom() {
+    let text = "#[allow(dead_code)]\nfn f() {}\n// why\nconst A: &str = \"設定\";\n// EXTERNAL";
+    let expected = [
+        Rule::SilencedLint,
+        Rule::Comment,
+        Rule::UntranslatedText,
+        Rule::ExternalWithoutUrl,
+    ];
+    assert_eq!(rules(SCREEN, text), expected);
+}

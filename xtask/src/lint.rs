@@ -1,4 +1,5 @@
 mod comments;
+mod silenced;
 mod source;
 mod text;
 
@@ -19,6 +20,7 @@ pub enum Rule {
     Comment,
     ExternalWithoutUrl,
     UntranslatedText,
+    SilencedLint,
 }
 
 impl Rule {
@@ -32,6 +34,9 @@ impl Rule {
             }
             Self::UntranslatedText => {
                 "只有中文，切換成英文時不會變。寫成 tr!(\"中文\", \"English\") 或 trf!(…)，畫面再 .to(cx.lang())。log 用英文寫。測試用的字串搬到 foo_tests.rs，再用 #[cfg(test)] mod foo_tests; 引入。"
+            }
+            Self::SilencedLint => {
+                "不能在程式裡關掉規則。照那條規則的錯誤訊息改程式；用不到的程式就刪掉。規則本身錯了，才改 Cargo.toml 的 [workspace.lints] 或 clippy.toml，讓整個 repo 一起改。"
             }
         }
     }
@@ -85,6 +90,7 @@ pub fn violations_in(root: &Path) -> Result<Vec<Violation>> {
 pub fn violations_of(file: &str, text: &str) -> Vec<Violation> {
     let source = Source::new(text);
     let mut found = comments::check(&source);
+    found.extend(silenced::check(&source));
     if text::is_shown_to_the_user(file) {
         found.extend(text::check(&source));
     }
