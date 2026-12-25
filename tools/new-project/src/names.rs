@@ -47,7 +47,6 @@ impl Names {
     pub fn rename(&self, text: &str) -> String {
         text.replace("dev.zuexx.gpuitemplate", &self.identifier)
             .replace("gpui_template", &self.slug.replace('-', "_"))
-            .replace("GPUI Template", &self.display)
             .replace("gpui-template", &self.slug)
     }
 }
