@@ -155,7 +155,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 | 註解 | 有 | 有 | 拿不到 |
 | 巢狀註解、raw string、`'a` 和 `'中'` | rustc 自己的 | 自己維護 | — |
 
-選 **A**，鎖 `=0.192.0`。實測：在 1.101.0 編得過，註解、文件註解、raw string、`allow(` 都分得出來。
+選 **A**，鎖 `=0.145.0`：之後的版本要 `unicode-properties` 0.1.4 以上，和 GPUI 0.3.0 鎖的 `=0.1.3` 衝突。實測：在 1.101.0 編得過，註解、文件註解、raw string、`allow(` 都分得出來。
 
 ### log：flexi_logger
 | | A：`flexi_logger` | B：`tracing-appender` | C：`log4rs` |
