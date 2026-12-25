@@ -36,7 +36,8 @@ pub struct Element {
     pub label: Option<String>,
     pub value: Option<String>,
     pub chosen: bool,
-    pub ready: bool,
+    pub visible: bool,
+    pub enabled: bool,
 }
 
 impl fmt::Display for Element {

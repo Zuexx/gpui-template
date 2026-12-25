@@ -57,8 +57,18 @@ fn elements_carry_their_text_and_state() {
         {"label": "Home", "value": null, "visible": false, "disabled": null, "selected": true},
     ]});
     let found = elements(Role::Button, &reply).unwrap();
-    let states: Vec<_> = found.iter().map(|e| (e.chosen, e.ready)).collect();
-    assert_eq!(states, [(true, true), (false, false), (true, false)]);
+    let states: Vec<_> = found
+        .iter()
+        .map(|e| (e.chosen, e.visible, e.enabled))
+        .collect();
+    assert_eq!(
+        states,
+        [
+            (true, true, true),
+            (false, true, false),
+            (true, false, true)
+        ]
+    );
     assert_eq!(found[0].label.as_deref(), Some("Dark"));
     assert_eq!(found[1].value.as_deref(), Some("Hello"));
     assert!(elements(Role::Button, &serde_json::json!({"ok": true})).is_err());

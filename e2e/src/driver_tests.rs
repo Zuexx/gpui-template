@@ -77,7 +77,7 @@ fn waiting_ends_when_the_text_appears() {
         looks += usize::from(role == "label");
         let shown = role == "label" && looks > 3;
         shown
-            .then(|| json!({"value": "你好，小明！"}))
+            .then(|| json!({"value": "你好，小明！", "visible": true}))
             .into_iter()
             .collect()
     });
@@ -89,7 +89,10 @@ fn waiting_ends_when_the_text_appears() {
 fn text_is_found_in_the_label_and_in_the_value() {
     let mut driver = showing(
         PATIENT,
-        on("button", json!({"label": "Save", "value": "draft"})),
+        on(
+            "button",
+            json!({"label": "Save", "value": "draft", "visible": true}),
+        ),
     );
     for text in ["Save", "draft"] {
         assert!(driver.wait_for(&text.into()).is_ok(), "{text}");
@@ -106,6 +109,21 @@ fn several_matches_fail_at_once_and_name_the_roles() {
     assert!(message.contains(r#"button(["Greet"])"#), "{message}");
     assert!(message.contains(r#"nav(["Greet"])"#), "{message}");
     assert!(driver.wait_for(&button("Greet")).is_ok());
+}
+
+#[test]
+fn text_outside_the_window_has_not_appeared() {
+    let hidden = json!({"value": "Hello", "visible": false});
+    let message = error(showing(GIVES_UP_SOON, on("label", hidden)).wait_for(&"Hello".into()));
+    assert!(message.contains("not as expected"), "{message}");
+    assert!(message.contains("visible: false"), "{message}");
+}
+
+#[test]
+fn a_disabled_element_can_be_waited_for() {
+    let disabled = json!({"label": "Save", "visible": true, "disabled": true});
+    let mut driver = showing(PATIENT, on("button", disabled));
+    assert!(driver.wait_for(&button("Save")).is_ok());
 }
 
 #[test]

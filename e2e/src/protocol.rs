@@ -79,7 +79,8 @@ pub fn elements(role: Role, reply: &Value) -> Result<Vec<Element>> {
             label: text(&element["label"]),
             value: text(&element["value"]),
             chosen: element["checked"] == true || element["selected"] == true,
-            ready: element["visible"] == true && element["disabled"] != true,
+            visible: element["visible"] == true,
+            enabled: element["disabled"] != true,
         })
         .collect())
 }

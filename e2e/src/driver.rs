@@ -50,7 +50,7 @@ impl Driver {
     }
 
     pub fn click(&mut self, what: &Find) -> Result<()> {
-        let element = self.wait_until(what, |element| element.ready)?;
+        let element = self.wait_until(what, |element| element.visible && element.enabled)?;
         let Some(label) = &element.label else {
             bail!("{element} cannot be clicked: it has no accessible label");
         };
@@ -70,7 +70,7 @@ impl Driver {
     }
 
     pub fn wait_for(&mut self, what: &Find) -> Result<Element> {
-        self.wait_until(what, |_| true)
+        self.wait_until(what, |element| element.visible)
     }
 
     pub fn screenshot(&mut self, path: &Path) -> Result<()> {
