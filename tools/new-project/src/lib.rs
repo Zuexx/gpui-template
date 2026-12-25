@@ -1,5 +1,6 @@
 pub mod files;
 mod names;
+pub mod snapshot;
 
 pub use names::Names;
 
@@ -7,3 +8,5 @@ pub use names::Names;
 mod files_tests;
 #[cfg(test)]
 mod names_tests;
+#[cfg(test)]
+mod snapshot_tests;
