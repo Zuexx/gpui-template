@@ -8,7 +8,7 @@ use serde_json::Value;
 const FIXTURE: &str = include_str!("../../crates/app/examples/forbidden.rs");
 const METHOD: &str = "clippy::disallowed_methods";
 
-const EXPECTED: [(&str, &str, &str); 10] = [
+const EXPECTED: [(&str, &str, &str); 26] = [
     (
         "window_the_driver_cannot_see",
         METHOD,
@@ -23,6 +23,22 @@ const EXPECTED: [(&str, &str, &str); 10] = [
     ("color_from_rgb", METHOD, "cx.theme()"),
     ("color_from_rgba", METHOD, "cx.theme()"),
     ("color_from_hsla", METHOD, "cx.theme()"),
+    ("black", METHOD, "cx.theme()"),
+    ("white", METHOD, "cx.theme()"),
+    ("red", METHOD, "cx.theme()"),
+    ("blue", METHOD, "cx.theme()"),
+    ("green", METHOD, "cx.theme()"),
+    ("yellow", METHOD, "cx.theme()"),
+    ("grey", METHOD, "cx.theme()"),
+    ("black_from_the_type", METHOD, "cx.theme()"),
+    ("white_from_the_type", METHOD, "cx.theme()"),
+    ("red_from_the_type", METHOD, "cx.theme()"),
+    ("blue_from_the_type", METHOD, "cx.theme()"),
+    ("green_from_the_type", METHOD, "cx.theme()"),
+    ("black_from_the_components", METHOD, "cx.theme()"),
+    ("white_from_the_components", METHOD, "cx.theme()"),
+    ("color_from_hsl", METHOD, "cx.theme()"),
+    ("color_from_oklch", METHOD, "cx.theme()"),
     ("sleep", METHOD, "background_executor().timer"),
     ("lost_error", METHOD, "detach_and_log_err"),
     ("wildcard_import", "clippy::wildcard_imports", ""),

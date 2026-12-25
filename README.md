@@ -12,7 +12,7 @@
 | --- | --- |
 | `cargo run -p gpui-template` | 開 app |
 | `cargo xtask check` | 提交前要過的全部檢查：格式、lint、clippy、測試 |
-| `cargo xtask lint` | 只查註解、沒翻譯的中文、在程式裡關掉規則 |
+| `cargo xtask lint` | 只查註解、沒翻譯的中文、在程式裡關掉規則、固定色票的顏色 |
 | `cargo xtask deny` | 依賴的授權、禁用套件和來源。要先 `cargo install cargo-deny --locked` |
 | `cargo test --workspace --locked` | 全部測試，含不開視窗的 UI 測試 |
 | `cargo xtask e2e [流程]` | 開真的 app 跑 `e2e/flows/`，截圖在 `e2e/out/<流程>/`。Windows 開在看不見的桌面，不會打斷你；macOS 只在 CI 跑 |
@@ -54,10 +54,14 @@ docs/specs, plans    規格與計畫
 ## 會被擋下的寫法
 錯誤訊息都寫了該怎麼改。規則在三個地方：
 - `Cargo.toml` 的 `[workspace.lints]` 和 `clippy.toml`：直接開視窗、在 `div` 上 `on_click`、寫死顏色、`sleep`、`Task::detach`、`use …::*`（`prelude::*` 可以）、`unwrap`（測試可以）。每一種在 `crates/app/examples/forbidden.rs` 都有一個例子，`xtask/tests/clippy_rules.rs` 確認它們還擋得到。
-- `xtask/src/lint/`：註解、沒包在 `tr!`／`trf!` 的中文、`allow` 和 `expect` 屬性。
+- `xtask/src/lint/`：註解、沒包在 `tr!`／`trf!` 的中文、`allow` 和 `expect` 屬性、gpui-kit 固定色票的顏色（`red_500()`、`red(500)`）。
 - `deny.toml`：授權、禁用套件、來源。
 
 `tests/` 裡的檔案第一行要寫 `#![cfg(test)]`，clippy 才會把 `#[test]` 以外的輔助函式也當成測試，允許 `unwrap`。
+
+加新的 crate 時，它的 `Cargo.toml` 要有 `[lints] workspace = true`；加新的 feature 時，要列進 `xtask/src/check.rs` 的 `CLIPPY`。漏了測試會失敗。
+
+clippy 只看開發版，看不到 `#[cfg(not(debug_assertions))]` 裡的程式。開發版和正式版要不同時寫 `if cfg!(debug_assertions)`，兩邊都會編、都會檢查。
 
 ## 加一頁
 在 `crates/app/src/` 加畫面，再到 `shell.rs` 的 `Page` 加一項、`sidebar` 加一個連結。側邊欄連結的 id 同時是無障礙 id，UI 測試用 `screen.go_to("nav-…")` 找它。

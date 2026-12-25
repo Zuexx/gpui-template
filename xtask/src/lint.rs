@@ -1,4 +1,5 @@
 mod comments;
+mod palette;
 mod silenced;
 mod source;
 mod text;
@@ -20,6 +21,7 @@ pub enum Rule {
     ExternalWithoutUrl,
     UntranslatedText,
     SilencedLint,
+    PaletteColor,
 }
 
 impl Rule {
@@ -36,6 +38,9 @@ impl Rule {
             }
             Self::SilencedLint => {
                 "不能在程式裡關掉規則。照那條規則的錯誤訊息改程式；用不到的程式就刪掉。規則本身錯了，才改 Cargo.toml 的 [workspace.lints] 或 clippy.toml，讓整個 repo 一起改。"
+            }
+            Self::PaletteColor => {
+                "寫死的顏色在切換主題時不會變。改用 cx.theme() 的顏色，要新的顏色就加在 crates/app/src/theme.json。"
             }
         }
     }
@@ -93,6 +98,8 @@ pub fn violations_of(file: &str, text: &str) -> Vec<Violation> {
     let source = Source::new(text);
     let mut found = comments::check(&source);
     found.extend(silenced::check(&source));
+    found.extend(palette::check(&source));
+
     if text::is_shown_to_the_user(file) {
         found.extend(text::check(&source));
     }

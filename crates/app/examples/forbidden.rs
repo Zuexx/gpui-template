@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use gpui_kit::component::button::Button;
+use gpui_kit::component::{self, button::Button};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AsyncApp, Hsla, Rgba, Task, WindowOptions, div};
 
@@ -12,6 +12,22 @@ fn main() {
         color_from_rgb,
         color_from_rgba,
         color_from_hsla,
+        black,
+        white,
+        red,
+        blue,
+        green,
+        yellow,
+        grey,
+        black_from_the_type,
+        white_from_the_type,
+        red_from_the_type,
+        blue_from_the_type,
+        green_from_the_type,
+        black_from_the_components,
+        white_from_the_components,
+        color_from_hsl,
+        color_from_oklch,
         sleep,
         lost_error,
         wildcard_import,
@@ -47,6 +63,70 @@ fn color_from_hsla() -> Hsla {
     gpui_kit::hsla(0.6, 0.8, 0.5, 1.)
 }
 
+fn black() -> Hsla {
+    gpui_kit::black()
+}
+
+fn white() -> Hsla {
+    gpui_kit::white()
+}
+
+fn red() -> Hsla {
+    gpui_kit::red()
+}
+
+fn blue() -> Hsla {
+    gpui_kit::blue()
+}
+
+fn green() -> Hsla {
+    gpui_kit::green()
+}
+
+fn yellow() -> Hsla {
+    gpui_kit::yellow()
+}
+
+fn grey() -> Hsla {
+    gpui_kit::opaque_grey(0.5, 1.)
+}
+
+fn black_from_the_type() -> Hsla {
+    Hsla::black()
+}
+
+fn white_from_the_type() -> Hsla {
+    Hsla::white()
+}
+
+fn red_from_the_type() -> Hsla {
+    Hsla::red()
+}
+
+fn blue_from_the_type() -> Hsla {
+    Hsla::blue()
+}
+
+fn green_from_the_type() -> Hsla {
+    Hsla::green()
+}
+
+fn black_from_the_components() -> Hsla {
+    component::black()
+}
+
+fn white_from_the_components() -> Hsla {
+    component::white()
+}
+
+fn color_from_hsl() -> Hsla {
+    component::hsl(220., 80., 50.)
+}
+
+fn color_from_oklch() -> Hsla {
+    component::oklch(0.6, 0.2, 260.)
+}
+
 fn sleep() {
     std::thread::sleep(Duration::from_millis(1));
 }
@@ -66,5 +146,7 @@ fn unwrap(text: &str) -> u32 {
 
 fn allowed(task: Task<gpui_kit::Result<()>>, cx: &mut App) -> impl IntoElement {
     task.detach_and_log_err(cx);
-    Button::new("real-button").on_click(|_, _, _| ())
+    Button::new("real-button")
+        .bg(gpui_kit::transparent_black())
+        .on_click(|_, _, _| ())
 }

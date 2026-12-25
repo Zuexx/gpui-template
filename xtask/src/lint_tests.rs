@@ -257,6 +257,32 @@ fn what_only_looks_like_silencing_is_allowed() {
 }
 
 #[test]
+fn colors_of_the_fixed_palette_are_found_however_they_are_written() {
+    for text in [
+        "fn f() { div().bg(red_500()) }",
+        "fn f() { div().bg(gpui_kit::component::slate_50()) }",
+        "use gpui_kit::component::rose_950 as accent;",
+        "fn f() { div().bg(blue(600)) }",
+        "fn f() { div().bg(component::zinc(100)) }",
+    ] {
+        assert_eq!(rules(ANY, text), [Rule::PaletteColor], "{text}");
+    }
+    assert_eq!(places(ANY, "fn f() {\n    red_500()\n}"), [(2, 5)]);
+}
+
+#[test]
+fn what_only_looks_like_a_palette_color_is_allowed() {
+    for text in [
+        "fn f() { cx.theme().red }",
+        "fn f() { red(level); red(3); red[500]; level(500); }",
+        "let red_5000 = 1; let red_55 = 2; let http_500 = 3; let red_ = 4;",
+        "let s = \"red_500()\";",
+    ] {
+        assert_eq!(rules(ANY, text), [], "{text}");
+    }
+}
+
+#[test]
 fn problems_are_reported_from_top_to_bottom() {
     let text = "#[allow(dead_code)]\nfn f() {}\n// why\nconst A: &str = \"設定\";\n// EXTERNAL";
     let expected = [

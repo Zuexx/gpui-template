@@ -16,7 +16,7 @@ usage: cargo xtask <command>
   check         everything that must pass before a commit: fmt, lint, clippy, test
   deny          licenses, banned crates and sources of all dependencies
   e2e [flow]    drive the real app without disturbing you, screenshots go to e2e/out/
-  lint          find what clippy cannot: comments, untranslated text, silenced lints";
+  lint          find what clippy cannot: comments, untranslated text, silenced lints, palette colors";
 
 fn main() -> ExitCode {
     if let Err(error) = hooks::install(Path::new(cargo::ROOT)) {
