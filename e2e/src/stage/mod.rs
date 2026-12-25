@@ -18,7 +18,7 @@ pub use macos::{Process, Stage, disturbance};
 #[cfg(windows)]
 pub use windows::{Process, Stage, disturbance};
 
-const WATCH_INTERVAL: Duration = Duration::from_millis(5);
+const SHORTEST_PAUSE_BETWEEN_LOOKS: Duration = Duration::from_millis(10);
 
 pub struct Launch {
     pub program: PathBuf,
@@ -65,7 +65,8 @@ impl Watch {
             loop {
                 let seen = look(pid);
                 if seen.is_some()
-                    || stopped.recv_timeout(WATCH_INTERVAL) != Err(RecvTimeoutError::Timeout)
+                    || stopped.recv_timeout(SHORTEST_PAUSE_BETWEEN_LOOKS)
+                        != Err(RecvTimeoutError::Timeout)
                 {
                     return seen;
                 }
