@@ -54,10 +54,18 @@ macro_rules! tr {
 
 #[macro_export]
 macro_rules! trf {
-    ($zh:literal, $en:literal, $($argument:tt)+) => {
+    ($zh:literal, $en:literal, $($argument:expr),+ $(,)?) => {
+        $crate::trf!(@once $zh, $en, [] $($argument),+)
+    };
+    (@once $zh:literal, $en:literal, [$($known:ident)*] $next:expr $(, $rest:expr)*) => {
+        match &$next {
+            argument => $crate::trf!(@once $zh, $en, [$($known)* argument] $($rest),*),
+        }
+    };
+    (@once $zh:literal, $en:literal, [$($known:ident)+]) => {
         $crate::Text::formatted(
-            ::std::format!($zh, $($argument)+),
-            ::std::format!($en, $($argument)+),
+            ::std::format!($zh, $($known),+),
+            ::std::format!($en, $($known),+),
         )
     };
 }
