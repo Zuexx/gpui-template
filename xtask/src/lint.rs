@@ -1,0 +1,112 @@
+mod comments;
+mod source;
+
+use std::fmt;
+use std::fs;
+use std::io::ErrorKind;
+use std::path::Path;
+use std::process::{Command, ExitCode};
+
+use anyhow::{Context as _, Result, ensure};
+
+use source::Source;
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rule {
+    Comment,
+    ExternalWithoutUrl,
+}
+
+impl Rule {
+    fn message(self) -> &'static str {
+        match self {
+            Self::Comment => {
+                "這裡不寫註解。說明「做什麼」→ 改函式或變數名稱；說明「為什麼必須這樣」或行為規則 → 寫成測試，讓測試名稱講出那條規則；架構決策 → docs/。unsafe 區塊用 // SAFETY: 說明為什麼安全；第三方 bug 繞道才寫 // EXTERNAL(<issue 網址>): …。"
+            }
+            Self::ExternalWithoutUrl => {
+                "EXTERNAL 註解要寫成 // EXTERNAL(<issue 網址>): 說明，附上第三方 bug 的連結。沒有連結就不是第三方繞道：改名稱或寫成測試。"
+            }
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Violation {
+    pub file: String,
+    pub line: usize,
+    pub column: usize,
+    pub rule: Rule,
+}
+
+impl fmt::Display for Violation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            file,
+            line,
+            column,
+            rule,
+        } = self;
+        write!(f, "{file}:{line}:{column} {}", rule.message())
+    }
+}
+
+pub fn run() -> Result<ExitCode> {
+    let violations = violations_in(Path::new(ROOT))?;
+    for violation in &violations {
+        eprintln!("{violation}");
+    }
+    Ok(if violations.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("lint: {} problems", violations.len());
+        ExitCode::FAILURE
+    })
+}
+
+pub fn violations_in(root: &Path) -> Result<Vec<Violation>> {
+    let mut violations = Vec::new();
+    for file in rust_files(root)? {
+        match fs::read_to_string(root.join(&file)) {
+            Ok(text) => violations.extend(violations_of(&file, &text)),
+            Err(error) if error.kind() == ErrorKind::NotFound => {}
+            Err(error) => return Err(error).context(file),
+        }
+    }
+    Ok(violations)
+}
+
+pub fn violations_of(file: &str, text: &str) -> Vec<Violation> {
+    let source = Source::new(text);
+    let mut found = comments::check(&source);
+    found.sort_by_key(|(offset, _)| *offset);
+    found
+        .into_iter()
+        .map(|(offset, rule)| {
+            let (line, column) = source.position(offset);
+            Violation {
+                file: file.to_owned(),
+                line,
+                column,
+                rule,
+            }
+        })
+        .collect()
+}
+
+fn rust_files(root: &Path) -> Result<Vec<String>> {
+    let output = Command::new("git")
+        .args(["ls-files", "-z", "--cached", "--others"])
+        .args(["--exclude-standard", "--deduplicate", "--", "*.rs"])
+        .current_dir(root)
+        .output()
+        .context("cannot run git")?;
+    ensure!(
+        output.status.success(),
+        "git cannot list the files: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let files = String::from_utf8(output.stdout)?;
+    Ok(files.split_terminator('\0').map(str::to_owned).collect())
+}
