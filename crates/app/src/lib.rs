@@ -3,6 +3,7 @@ compile_error!("the driver must never be in a release build");
 
 mod fonts;
 mod greet_page;
+mod logging;
 mod page;
 mod preferences;
 mod settings_page;
@@ -10,6 +11,7 @@ mod shell;
 mod theme;
 mod window;
 
+pub use logging::{LogPolicy, log_policy, start_logging};
 pub use preferences::{Preferences, Speaks};
 pub use shell::Shell;
 pub use window::{WINDOW_MIN_SIZE, WINDOW_SIZE, window_options};
@@ -31,5 +33,7 @@ pub fn start(
     Preferences::install(settings, system_locale, system_appearance, cx);
 }
 
+#[cfg(test)]
+mod logging_tests;
 #[cfg(test)]
 mod theme_tests;

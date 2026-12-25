@@ -16,6 +16,7 @@ wildcard_imports = "deny"
 [workspace.dependencies]
 anyhow = "1"
 dirs = "6"
+flexi_logger = { version = "=0.32.1", default-features = false }
 gpui-kit = "=1.1.0"
 gpui-template-core = { path = "crates/core" }
 log = "0.4"

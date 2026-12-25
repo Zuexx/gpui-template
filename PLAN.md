@@ -23,11 +23,11 @@
 - 2026-12-25 骨架：`core`、示範頁（小樣 B）、中英切換、設定檔、不開視窗的 UI 測試、CI 的 `test`。
 - 2026-12-25 e2e：執行器（Windows 開在隱形桌面）、四個流程、`cargo xtask e2e`、CI 的 `e2e`。GitHub 的 Windows、macOS 都開得了視窗、截得出圖。
 - 2026-12-25 檢查：clippy 規則、`cargo xtask lint`／`check`／`deny`、pre-commit、CI 的 `deny`、每週查漏洞。
+- 2026-12-25 log 和 panic：開發走 stderr，正式版寫系統 log 資料夾並輪替，panic 留 backtrace；e2e 加 `log` 流程。
 
 ## 下一階段
 照計畫的順序，一項一個 PR：
-1. log 和 panic（`feat/logging`）
-2. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
+1. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
 
 ## 手動驗收（等 user，累積到最後一次做）
 - app 開著、外觀選「跟系統」時，切一次系統的淺色／深色，看 app 有沒有跟著變。視窗回報外觀之後的接線有測試，沒測到的是作業系統真的送出切換事件。

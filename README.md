@@ -31,6 +31,7 @@ crates/app/
   src/greet_page.rs  打招呼頁
   src/settings_page.rs  設定頁
   src/preferences.rs 設定的唯一入口：Preferences::change 一次做完存檔、主題、語言
+  src/logging.rs     log 寫去哪、panic 怎麼留紀錄
   src/theme.json     和 gpui-kit 預設不同的顏色和字型，其他地方不寫顏色
   fonts/             內嵌的 Noto Sans TC（SIL OFL 1.1）
   tests/ui/          UI 測試
@@ -49,7 +50,26 @@ docs/specs, plans    規格與計畫
 文字寫成 `tr!("中文", "English")` 或 `trf!("你好，{}！", "Hello, {}!", name)`，少一種語言就編譯不過。它回傳兩種語言的 `Text`，畫面再用 `.to(cx.lang())` 取出目前的語言，所以切換後畫面會跟著變。
 
 ## 設定
-存在系統設定資料夾的 `dev.zuexx.gpuitemplate/settings.json`。檔案壞掉或讀不到時用預設值，app 照常打開。
+存在系統設定資料夾的 `dev.zuexx.gpuitemplate/settings.json`。檔案壞掉或讀不到時用預設值，app 照常打開，log 留一筆警告。
+
+## log 和 panic
+程式裡用 `log::info!`、`log::warn!` 這些寫，內容一律英文。
+
+| 版本 | 等級 | 寫去哪 |
+| --- | --- | --- |
+| 開發 | `debug` 以上 | 終端機（stderr） |
+| e2e | `debug` 以上 | `e2e/out/<流程>/app.log` |
+| 正式版 | `info` 以上 | Windows `%LOCALAPPDATA%\dev.zuexx.gpuitemplate\logs`，macOS `~/Library/Logs/dev.zuexx.gpuitemplate` |
+
+正式版寫進裡面的 `gpui-template` 資料夾，目前的檔案是 `rCURRENT.log`，滿 5 MB 換檔，留 2 個舊檔。panic 的訊息和 backtrace 會先寫進 log。
+
+同時開兩個 app 時各寫各的：第二個寫進 `gpui-template-2`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個資料夾，新的 log 第一行會寫原因。所以找 log 時每個資料夾的 `rCURRENT.log` 都要打開，比最後一個有時間的行，最晚的才是剛才那個。不要看檔案的修改時間：app 還開著時，Windows 顯示的是舊的。
+
+要找 app 為什麼當掉，在每個 `rCURRENT.log` 搜尋 `panicked at`，用那一行的時間認是哪一次。不要只看檔尾：當掉後重開過的話，後面還有新的 log。原因寫在 `panicked at` 的下一行，再後面是幾十行沒有時間的 backtrace。同一次當掉可能有連著兩個 `panicked at`，下一行寫 `cannot unwind` 的那個不是原因，看它前面那個。
+
+`.lock` 檔用來記住資料夾有人在用，不用理它。資料夾建不起來或九個都不能用時改寫到 stderr，app 照常打開；Windows 正式版沒有終端機，這時要從別的程式接走 stderr 才看得到。
+
+Windows 把正式版給別人時，`target\release\gpui_template.pdb` 要和 exe 放在同一個資料夾，檔名不能改。少了它，log 裡的 backtrace 幾乎全是 `<unknown>`，事後也補不回來；panic 的訊息和行號還在。
 
 ## 會被擋下的寫法
 錯誤訊息都寫了該怎麼改。規則在三個地方：
@@ -67,4 +87,4 @@ clippy 只看開發版，看不到 `#[cfg(not(debug_assertions))]` 裡的程式�
 在 `crates/app/src/` 加畫面，再到 `shell.rs` 的 `Page` 加一項、`sidebar` 加一個連結。側邊欄連結的 id 同時是無障礙 id，UI 測試用 `screen.go_to("nav-…")` 找它。
 
 ## 加一個 e2e 流程
-在 `e2e/flows/` 加一個檔案，再列進 `e2e/flows/main.rs` 的 `FLOWS`。流程從中文、淺色和空的設定資料夾開始，至少要截一張圖。用畫面上的文字找東西：`button("打招呼")`、`nav("設定")`、`choice("深色").chosen()`；直接寫 `"你好，小明！"` 是不管角色。要被找到的文字在 app 裡用 `Label`。等待都由執行器做，流程不用 sleep。複製貼上寫在 UI 測試，因為隱形桌面和你共用剪貼簿。
+在 `e2e/flows/` 加一個檔案，再列進 `e2e/flows/main.rs` 的 `FLOWS`。流程從中文、淺色和空的設定資料夾開始，至少要截一張圖。app 寫的 log 用 `app.log()` 讀。用畫面上的文字找東西：`button("打招呼")`、`nav("設定")`、`choice("深色").chosen()`；直接寫 `"你好，小明！"` 是不管角色。要被找到的文字在 app 裡用 `Label`。等待都由執行器做，流程不用 sleep。複製貼上寫在 UI 測試，因為隱形桌面和你共用剪貼簿。
