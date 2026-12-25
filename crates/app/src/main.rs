@@ -13,7 +13,12 @@ fn main() {
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx| {
             let settings = SettingsFile::new(places().settings);
-            gpui_template::start(settings, sys_locale::get_locale(), cx);
+            gpui_template::start(
+                settings,
+                sys_locale::get_locale(),
+                cx.window_appearance(),
+                cx,
+            );
             gpui_kit::open_window(window_options(cx), cx, |window, cx| {
                 cx.new(|cx| Shell::new(window, cx))
             })

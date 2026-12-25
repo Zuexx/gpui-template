@@ -28,5 +28,5 @@
 4. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
 
 ## 手動驗收（等 user，累積到最後一次做）
-- app 開著、外觀選「跟系統」時，切一次系統的淺色／深色，看 app 有沒有跟著變。`observe_window_appearance` 的接線沒有自動測試。
+- app 開著、外觀選「跟系統」時，切一次系統的淺色／深色，看 app 有沒有跟著變。視窗回報外觀之後的接線有測試，沒測到的是作業系統真的送出切換事件。
 - Windows、Mac 各用注音打一次名字，看選字窗的位置和送出的字；選字到一半點別的地方，看組字有沒有結束（longbridge/gpui-kit#4181）。

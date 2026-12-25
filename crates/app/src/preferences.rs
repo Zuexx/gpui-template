@@ -13,12 +13,16 @@ pub struct Preferences {
 impl Global for Preferences {}
 
 impl Preferences {
-    pub fn install(file: SettingsFile, system_locale: Option<String>, cx: &mut App) {
+    pub fn install(
+        file: SettingsFile,
+        system_locale: Option<String>,
+        system_appearance: WindowAppearance,
+        cx: &mut App,
+    ) {
         let loaded = file.load();
         if let Some(problem) = loaded.problem {
             log::warn!("using default settings: {problem}");
         }
-        let system_appearance = cx.window_appearance();
         cx.set_global(Self {
             file,
             settings: loaded.settings,

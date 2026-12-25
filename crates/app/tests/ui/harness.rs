@@ -3,7 +3,9 @@ use std::path::PathBuf;
 
 use gpui_kit::base::Root;
 use gpui_kit::test::{ElementSnapshot, TestWindowExt as _};
-use gpui_kit::{App, AppContext as _, TestAppContext, Window, WindowHandle, px, size};
+use gpui_kit::{
+    App, AppContext as _, TestAppContext, Window, WindowAppearance, WindowHandle, px, size,
+};
 use gpui_template::Shell;
 use gpui_template_core::{Places, Settings, SettingsFile};
 use tempfile::TempDir;
@@ -36,8 +38,30 @@ impl Home {
         fs::remove_dir(self.settings_path()).unwrap();
     }
 
-    fn file(&self) -> SettingsFile {
+    pub fn file(&self) -> SettingsFile {
         SettingsFile::new(self.settings_path())
+    }
+}
+
+pub struct System {
+    pub locale: &'static str,
+    pub appearance: WindowAppearance,
+}
+
+impl System {
+    pub const CHINESE_LIGHT: Self = Self {
+        locale: "zh-TW",
+        appearance: WindowAppearance::Light,
+    };
+    pub const ENGLISH_DARK: Self = Self {
+        locale: "en-US",
+        appearance: WindowAppearance::Dark,
+    };
+
+    pub fn start(self, home: &Home, cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_template::start(home.file(), Some(self.locale.into()), self.appearance, cx);
+        });
     }
 }
 
@@ -48,7 +72,11 @@ pub struct Screen<'a> {
 
 impl<'a> Screen<'a> {
     pub fn open(home: &Home, cx: &'a mut TestAppContext) -> Self {
-        cx.update(|cx| gpui_template::start(home.file(), Some("zh-TW".into()), cx));
+        Self::open_on(System::CHINESE_LIGHT, home, cx)
+    }
+
+    pub fn open_on(system: System, home: &Home, cx: &'a mut TestAppContext) -> Self {
+        system.start(home, cx);
         let window = cx.open_window(size(px(960.), px(600.)), |window, cx| {
             let shell = cx.new(|cx| Shell::new(window, cx));
             Root::new(shell, window, cx)

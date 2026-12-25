@@ -1,7 +1,7 @@
 use gpui_kit::base::Root;
 use gpui_kit::component::locale;
 use gpui_kit::test::TestWindowExt as _;
-use gpui_kit::{AppContext as _, TestAppContext, px, size};
+use gpui_kit::{AppContext as _, TestAppContext, WindowAppearance, px, size};
 use gpui_template::Shell;
 use gpui_template_core::{Places, SettingsFile};
 use tempfile::TempDir;
@@ -10,7 +10,8 @@ use tempfile::TempDir;
 fn the_kit_speaks_the_chosen_language_too(cx: &mut TestAppContext) {
     let home = TempDir::new().unwrap();
     let settings = SettingsFile::new(Places::under(home.path()).settings);
-    cx.update(|cx| gpui_template::start(settings, Some("zh-TW".into()), cx));
+    let light = WindowAppearance::Light;
+    cx.update(|cx| gpui_template::start(settings, Some("zh-TW".into()), light, cx));
     assert_eq!(&*locale(), "zh-TW");
 
     let window = cx.open_window(size(px(960.), px(600.)), |window, cx| {

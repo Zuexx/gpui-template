@@ -91,14 +91,17 @@ fn choices_apply_at_once_and_are_saved(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn choices_are_still_there_after_a_restart(cx: &mut TestAppContext) {
+fn choices_are_still_there_after_a_restart(
+    before: &mut TestAppContext,
+    after: &mut TestAppContext,
+) {
     let home = Home::new();
-    let mut screen = Screen::open(&home, cx);
+    let mut screen = Screen::open(&home, before);
     screen.go_to("nav-settings");
     screen.click("appearance-dark");
     screen.click("language-en");
 
-    let mut screen = Screen::open(&home, cx);
+    let mut screen = Screen::open(&home, after);
     assert!(is_dark(&mut screen));
     assert_eq!(screen.label("greet").as_deref(), Some("Greet"));
     screen.go_to("nav-settings");
