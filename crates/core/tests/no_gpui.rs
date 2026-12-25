@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::process::Command;
 
 #[test]
@@ -16,13 +17,13 @@ fn core_does_not_depend_on_gpui() {
     );
 
     let tree = String::from_utf8(output.stdout).unwrap();
-    let packages: Vec<&str> = tree
+    let packages: BTreeSet<&str> = tree
         .lines()
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    assert!(packages.contains(&core), "unexpected output: {tree}");
+    assert!(packages.contains(core), "unexpected output: {tree}");
 
-    let gpui: Vec<&str> = packages
+    let gpui: BTreeSet<&str> = packages
         .into_iter()
         .filter(|name| name.starts_with("gpui") && *name != core)
         .collect();
