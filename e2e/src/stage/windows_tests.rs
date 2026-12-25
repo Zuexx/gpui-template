@@ -6,9 +6,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::w;
 
-use super::{Sighting, Stage, sighting};
+use super::{Disturbance, Stage, disturbance};
 
-fn sighting_with_a_window_open(stage: fn() -> Option<Stage>) -> Sighting {
+fn disturbance_with_a_window_open(stage: fn() -> Option<Stage>) -> Option<Disturbance> {
     let (opened, wait_for_window) = mpsc::channel();
     let (close, wait_to_close) = mpsc::channel::<()>();
     let window = thread::spawn(move || {
@@ -41,7 +41,7 @@ fn sighting_with_a_window_open(stage: fn() -> Option<Stage>) -> Sighting {
         unsafe { DestroyWindow(window) }.unwrap();
     });
     wait_for_window.recv().unwrap();
-    let seen = sighting(std::process::id());
+    let seen = disturbance(std::process::id());
     drop(close);
     window.join().unwrap();
     seen
@@ -49,16 +49,13 @@ fn sighting_with_a_window_open(stage: fn() -> Option<Stage>) -> Sighting {
 
 #[test]
 fn a_window_on_the_hidden_desktop_does_not_disturb_the_user() {
-    let seen = sighting_with_a_window_open(|| Some(Stage::new().unwrap()));
-    assert_eq!(seen, Sighting::default());
-    assert!(seen.check().is_ok());
+    let seen = disturbance_with_a_window_open(|| Some(Stage::new().unwrap()));
+    assert_eq!(seen, None);
 }
 
 #[test]
 #[ignore = "opens a window on the desktop of whoever runs it, so only CI does"]
 fn a_window_on_the_user_desktop_is_noticed() {
-    let seen = sighting_with_a_window_open(|| None);
-    assert!(seen.window_on_user_desktop);
-    let error = seen.check().unwrap_err().to_string();
-    assert!(error.contains("the user's desktop"), "{error}");
+    let seen = disturbance_with_a_window_open(|| None);
+    assert_eq!(seen, Some(Disturbance::WindowOnUserDesktop));
 }

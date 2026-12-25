@@ -12,6 +12,7 @@ use crate::stage::{Launch, Process, Stage, Watch};
 
 const PATIENCE: Patience = Patience {
     start: Duration::from_secs(30),
+    answer: Duration::from_secs(10),
     wait: Duration::from_secs(10),
     quit: Duration::from_secs(5),
 };
@@ -111,7 +112,7 @@ impl App {
     }
 
     pub(crate) fn check_user_undisturbed(&self) -> Result<()> {
-        self.running.watch.seen().check()
+        self.running.watch.check()
     }
 
     pub(crate) fn close(mut self) -> Result<()> {
@@ -148,6 +149,6 @@ impl Running {
         self.driver.quit()?;
         let code = self.process.wait()?;
         ensure!(code == 0, "the app ended with exit code {code}");
-        self.watch.seen().check()
+        self.watch.check()
     }
 }

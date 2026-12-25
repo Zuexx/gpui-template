@@ -1551,8 +1551,6 @@ dependencies = [
  "anyhow",
  "gpui-template-core",
  "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-core-graphics",
  "serde_json",
  "tempfile",
  "windows 0.62.2",

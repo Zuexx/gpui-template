@@ -15,6 +15,7 @@ const BETWEEN_LOOKS: Duration = Duration::from_millis(50);
 #[derive(Clone, Copy)]
 pub struct Patience {
     pub start: Duration,
+    pub answer: Duration,
     pub wait: Duration,
     pub quit: Duration,
 }
@@ -141,7 +142,7 @@ impl Driver {
 
     fn exchange(&mut self, line: &str) -> Result<Value> {
         let patience = if self.answered {
-            self.patience.wait
+            self.patience.answer
         } else {
             self.patience.start
         };

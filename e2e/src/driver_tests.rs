@@ -7,13 +7,24 @@ use serde_json::{Value, json};
 use crate::driver::{Driver, Patience};
 use crate::find::{Find, button, choice, label};
 
-const PATIENCE: Patience = Patience {
-    start: Duration::from_millis(300),
-    wait: Duration::from_millis(300),
-    quit: Duration::from_millis(300),
+const SOON: Duration = Duration::from_millis(300);
+const LONG: Duration = Duration::from_secs(20);
+const PATIENT: Patience = Patience {
+    start: LONG,
+    answer: LONG,
+    wait: LONG,
+    quit: LONG,
+};
+const GIVES_UP_SOON: Patience = Patience {
+    wait: SOON,
+    quit: SOON,
+    ..PATIENT
 };
 
-fn fake(mut answer: impl FnMut(&str) -> Option<String> + Send + 'static) -> Driver {
+fn fake(
+    patience: Patience,
+    mut answer: impl FnMut(&str) -> Option<String> + Send + 'static,
+) -> Driver {
     let (app_in, to_app) = std::io::pipe().unwrap();
     let (from_app, mut app_out) = std::io::pipe().unwrap();
     thread::spawn(move || {
@@ -27,11 +38,14 @@ fn fake(mut answer: impl FnMut(&str) -> Option<String> + Send + 'static) -> Driv
             }
         }
     });
-    Driver::new(to_app, from_app, PATIENCE)
+    Driver::new(to_app, from_app, patience)
 }
 
-fn showing(mut screen: impl FnMut(&str) -> Vec<Value> + Send + 'static) -> Driver {
-    fake(move |line| {
+fn showing(
+    patience: Patience,
+    mut screen: impl FnMut(&str) -> Vec<Value> + Send + 'static,
+) -> Driver {
+    fake(patience, move |line| {
         let elements = line.strip_prefix("find role:").map(&mut screen);
         Some(ok(&json!(elements)))
     })
@@ -59,7 +73,7 @@ fn error(result: anyhow::Result<impl Sized>) -> String {
 #[test]
 fn waiting_ends_when_the_text_appears() {
     let mut looks = 0;
-    let mut driver = showing(move |role| {
+    let mut driver = showing(PATIENT, move |role| {
         looks += usize::from(role == "label");
         let shown = role == "label" && looks > 3;
         shown
@@ -73,7 +87,10 @@ fn waiting_ends_when_the_text_appears() {
 
 #[test]
 fn text_is_found_in_the_label_and_in_the_value() {
-    let mut driver = showing(on("button", json!({"label": "Save", "value": "draft"})));
+    let mut driver = showing(
+        PATIENT,
+        on("button", json!({"label": "Save", "value": "draft"})),
+    );
     for text in ["Save", "draft"] {
         assert!(driver.wait_for(&text.into()).is_ok(), "{text}");
     }
@@ -81,7 +98,7 @@ fn text_is_found_in_the_label_and_in_the_value() {
 
 #[test]
 fn several_matches_fail_at_once_and_name_the_roles() {
-    let mut driver = showing(|role| match role {
+    let mut driver = showing(PATIENT, |role| match role {
         "button" | "treeitem" => vec![json!({"label": "Greet", "visible": true})],
         _ => Vec::new(),
     });
@@ -93,10 +110,13 @@ fn several_matches_fail_at_once_and_name_the_roles() {
 
 #[test]
 fn giving_up_lists_what_is_on_screen() {
-    let mut driver = showing(on("label", json!({"value": "Something else"})));
+    let mut driver = showing(
+        GIVES_UP_SOON,
+        on("label", json!({"value": "Something else"})),
+    );
     let started = Instant::now();
     let message = error(driver.wait_for(&button("Save")));
-    assert!(started.elapsed() >= PATIENCE.wait);
+    assert!(started.elapsed() >= SOON);
     assert!(message.contains(r#"button("Save") did not"#), "{message}");
     assert!(message.contains("Something else"), "{message}");
 }
@@ -104,19 +124,19 @@ fn giving_up_lists_what_is_on_screen() {
 #[test]
 fn a_choice_counts_only_once_it_is_chosen() {
     let option = |checked: bool| json!({"label": "Dark", "visible": true, "checked": checked});
-    let mut driver = showing(on("button", option(false)));
+    let mut driver = showing(GIVES_UP_SOON, on("button", option(false)));
     assert!(driver.wait_for(&choice("Dark")).is_ok());
     let message = error(driver.wait_for(&choice("Dark").chosen()));
     assert!(message.contains("not as expected"), "{message}");
 
-    let mut driver = showing(on("button", option(true)));
+    let mut driver = showing(PATIENT, on("button", option(true)));
     assert!(driver.wait_for(&choice("Dark").chosen()).is_ok());
 }
 
 #[test]
 fn a_click_waits_until_the_element_can_be_pressed() {
     let mut looks = 0;
-    let mut driver = fake(move |line| {
+    let mut driver = fake(PATIENT, move |line| {
         Some(if line.starts_with("click") {
             let pressed = looks > 2 && line == r#"click role:button label:"Save""#;
             format!(r#"{{"ok":{pressed},"error":"clicked too early"}}"#)
@@ -131,31 +151,40 @@ fn a_click_waits_until_the_element_can_be_pressed() {
 
 #[test]
 fn text_without_a_label_cannot_be_clicked() {
-    let mut driver = showing(on("label", json!({"value": "Hello", "visible": true})));
+    let mut driver = showing(
+        PATIENT,
+        on("label", json!({"value": "Hello", "visible": true})),
+    );
     let message = error(driver.click(&label("Hello")));
     assert!(message.contains("no accessible label"), "{message}");
 }
 
 #[test]
 fn other_output_of_the_app_is_skipped() {
-    let mut driver = fake(|_| Some("starting…\n{\"ok\":true}\n".into()));
+    let mut driver = fake(PATIENT, |_| Some("starting…\n{\"ok\":true}\n".into()));
     driver.type_text("a").unwrap();
     driver.type_text("b").unwrap();
 }
 
 #[test]
 fn a_refused_command_says_which_one_and_why() {
-    let mut driver = fake(|_| Some(r#"{"ok":false,"error":"no window is open"}"#.into()));
+    let mut driver = fake(PATIENT, |_| {
+        Some(r#"{"ok":false,"error":"no window is open"}"#.into())
+    });
     let message = error(driver.press("enter"));
     assert_eq!(message, "key enter: no window is open");
 }
 
 #[test]
 fn a_silent_app_and_a_closed_app_are_told_apart() {
-    let message = error(fake(|_| None).press("enter"));
+    let impatient = Patience {
+        start: SOON,
+        ..PATIENT
+    };
+    let message = error(fake(impatient, |_| None).press("enter"));
     assert!(message.contains("did not answer"), "{message}");
 
-    let mut driver = showing(|_| Vec::new());
+    let mut driver = showing(PATIENT, |_| Vec::new());
     driver.quit().unwrap();
     let message = error(driver.wait_for(&Find::from("anything")));
     assert!(message.contains("the app closed"), "{message}");
@@ -166,7 +195,7 @@ fn an_app_that_stays_open_after_quit_is_an_error() {
     let (app_in, to_app) = std::io::pipe().unwrap();
     let (from_app, mut app_out) = std::io::pipe().unwrap();
     writeln!(app_out, r#"{{"ok":true}}"#).unwrap();
-    let mut driver = Driver::new(to_app, from_app, PATIENCE);
+    let mut driver = Driver::new(to_app, from_app, GIVES_UP_SOON);
     let message = error(driver.quit());
     assert!(message.contains("still open"), "{message}");
     drop((app_in, app_out));

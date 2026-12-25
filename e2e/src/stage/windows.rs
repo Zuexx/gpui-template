@@ -29,7 +29,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, HSTRING, PCWSTR, PWSTR};
 
-use super::{Launch, Sighting};
+use super::{Disturbance, Launch};
 
 static STAGES: AtomicU32 = AtomicU32::new(0);
 
@@ -156,12 +156,15 @@ impl Process {
     }
 }
 
-pub fn sighting(pid: u32) -> Sighting {
+pub fn disturbance(pid: u32) -> Option<Disturbance> {
     // SAFETY: GetForegroundWindow has no preconditions.
     let front = unsafe { GetForegroundWindow() };
-    Sighting {
-        window_on_user_desktop: has_visible_window(pid),
-        foreground: owner(front) == pid,
+    if has_visible_window(pid) {
+        Some(Disturbance::WindowOnUserDesktop)
+    } else if owner(front) == pid {
+        Some(Disturbance::Foreground)
+    } else {
+        None
     }
 }
 

@@ -3,12 +3,8 @@ use std::process::{Child, Command};
 
 use anyhow::{Context as _, Result};
 use objc2_app_kit::NSWorkspace;
-use objc2_core_foundation::{CFDictionary, CFNumber, CFRetained, CFString};
-use objc2_core_graphics::{
-    CGWindowListCopyWindowInfo, CGWindowListOption, kCGNullWindowID, kCGWindowOwnerPID,
-};
 
-use super::{Launch, Sighting};
+use super::{Disturbance, Launch};
 
 pub struct Stage;
 
@@ -57,33 +53,8 @@ impl Drop for Process {
     }
 }
 
-pub fn sighting(pid: u32) -> Sighting {
-    let front = NSWorkspace::sharedWorkspace().frontmostApplication();
-    Sighting {
-        window_on_user_desktop: has_window_on_screen(pid),
-        foreground: front.is_some_and(|app| u32::try_from(app.processIdentifier()) == Ok(pid)),
-    }
-}
-
-fn has_window_on_screen(pid: u32) -> bool {
-    let options =
-        CGWindowListOption::OptionOnScreenOnly | CGWindowListOption::ExcludeDesktopElements;
-    let Some(windows) = CGWindowListCopyWindowInfo(options, kCGNullWindowID) else {
-        return false;
-    };
-    // SAFETY: CGWindowListCopyWindowInfo returns an array of dictionaries keyed by CFString.
-    let windows = unsafe {
-        CFRetained::cast_unchecked::<
-            objc2_core_foundation::CFArray<CFDictionary<CFString, objc2_core_foundation::CFType>>,
-        >(windows)
-    };
-    // SAFETY: kCGWindowOwnerPID is a constant that CoreGraphics initializes when it loads.
-    let owner = unsafe { kCGWindowOwnerPID };
-    windows.iter().any(|window| {
-        window
-            .get(owner)
-            .and_then(|pid| pid.downcast::<CFNumber>().ok())
-            .and_then(|pid| pid.as_i64())
-            == Some(i64::from(pid))
-    })
+pub fn disturbance(pid: u32) -> Option<Disturbance> {
+    let front = NSWorkspace::sharedWorkspace().frontmostApplication()?;
+    let is_ours = u32::try_from(front.processIdentifier()) == Ok(pid);
+    is_ours.then_some(Disturbance::Foreground)
 }

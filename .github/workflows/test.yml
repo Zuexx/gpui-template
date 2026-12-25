@@ -44,8 +44,7 @@ jobs:
         with:
           name: e2e-${{ matrix.os }}
           path: e2e/out/
-      - name: 視窗開在使用者的桌面上，執行器看得到
-        if: runner.os == 'Windows'
+      - name: 視窗跑到使用者的桌面上或搶走前景，執行器看得到
         run: cargo test -p e2e --locked -- --ignored
       - name: release 版帶著 driver 要編譯不過
         if: runner.os == 'Windows'
