@@ -1,3 +1,5 @@
+use std::backtrace::Backtrace;
+use std::panic;
 use std::path::{Path, PathBuf};
 
 use flexi_logger::{
@@ -52,7 +54,17 @@ pub fn start_logging(policy: LogPolicy) {
         }),
     };
     keep_until_the_app_ends(started);
+    log_panics();
     log::info!("{APP_NAME} {} started", env!("CARGO_PKG_VERSION"));
+}
+
+fn log_panics() {
+    let previous = panic::take_hook();
+    panic::set_hook(Box::new(move |info| {
+        log::error!("{info}\n{}", Backtrace::force_capture());
+        log::logger().flush();
+        previous(info);
+    }));
 }
 
 fn to_files(logger: Logger, folder: &Path) -> Logger {
