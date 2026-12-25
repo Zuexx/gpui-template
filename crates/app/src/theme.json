@@ -1,0 +1,29 @@
+{
+  "name": "GPUI Template",
+  "themes": [
+    {
+      "name": "GPUI Template Light",
+      "mode": "light",
+      "font.family": "Noto Sans TC",
+      "colors": {
+        "primary.background": "#2f6fed",
+        "primary.hover.background": "#447def",
+        "primary.active.background": "#2a64d5",
+        "primary.foreground": "#ffffff",
+        "button.primary.background": "#2f6fed"
+      }
+    },
+    {
+      "name": "GPUI Template Dark",
+      "mode": "dark",
+      "font.family": "Noto Sans TC",
+      "colors": {
+        "primary.background": "#4c8dff",
+        "primary.hover.background": "#4580e6",
+        "primary.active.background": "#3d71cc",
+        "primary.foreground": "#0a0a0a",
+        "button.primary.background": "#4c8dff"
+      }
+    }
+  ]
+}

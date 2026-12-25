@@ -9,8 +9,8 @@
 | 順序 | PR | repo | 新的必要檢查 |
 |---|---|---|---|
 | 0 | 抄 gpui-kit 的兩個 skill | Home | 無（Home 沒有 CI） |
-| 1 | 骨架 | gpui-template | `test (windows-latest)`、`test (macos-latest)` |
-| 2 | e2e | gpui-template | `e2e (windows-latest)`、`e2e (macos-latest)` |
+| 1 | 骨架 | gpui-template | `test (windows-latest)`、`macos` |
+| 2 | e2e | gpui-template | `e2e (windows-latest)`；`macos` 加看 `e2e (macos-26-intel)` |
 | 3 | 檢查 | gpui-template | `deny` |
 | 4 | log 和 panic | gpui-template | 無 |
 | 5a | new-project | gpui-template | 無 |
@@ -71,7 +71,7 @@ trf!("你好，{}！", "Hello, {}!", name)        // Text
 
 選 **B**。「必要檢查偶發失敗」是規格的反目標。巨集寫法 `tr!("中文", "English")` 和規格一樣，少一種語言就編譯不過。實測：巨集、切換語言後側邊欄跟著換都可行。
 
-gpui-kit 自己的語言（`gpui_kit::component::set_locale`）是整個 process 共用的（讀碼）。所以驗它的測試放在自己的測試執行檔 `crates/app/tests/kit_locale.rs`，其他 UI 測試不檢查 gpui-kit 的內建字串。
+gpui-kit 自己的語言（`gpui_kit::component::set_locale`）是整個 process 共用的（讀碼）。所以驗它的測試放在自己的測試執行檔 `crates/app/tests/language.rs`，而且那裡只能有一個測試（同一個執行檔的測試會平行跑），其他 UI 測試不檢查 gpui-kit 的內建字串。
 
 ### 設定：一個入口改，其他地方只能讀
 ```rust
@@ -199,7 +199,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 | 6 | `crates/app`：字型、`theme.json`、`Preferences`、`main.rs` | `theme.json` 讀得進來、兩種模式都有；切到深色再切回淺色，主色還是我們的；字型家族是 `Noto Sans TC` |
 | 7 | `Shell`（標題列、側邊欄）、`GreetPage` | 下面「UI 測試」 |
 | 8 | `SettingsPage` | 下面「UI 測試」 |
-| 9 | gpui-kit 的語言 | `tests/kit_locale.rs`：點 English 後 `gpui_kit::component::locale()` 是 `en`，點中文後是 `zh-TW` |
+| 9 | gpui-kit 的語言 | `tests/language.rs`：點 English 後 `gpui_kit::component::locale()` 是 `en`，點中文後是 `zh-TW`；兩種語言走過每一頁，除了「English」「中文」和輸入的名字，沒有一句一樣 |
 
 字型：`notofonts/noto-cjk` commit `165c01b46ea533872e002e0785ff17e44f6d97d8` 的 `Sans/SubsetOTF/TC/NotoSansTC-Medium.otf`、`NotoSansTC-Bold.otf`，和 `Sans/LICENSE`，放 `crates/app/fonts/`。SHA-256：
 - Medium `bf206dca0975779bac71cb49a037a364156ca98a0c431b1b7d6b29fb8952ac7e`
@@ -226,7 +226,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 - Mac 編 GPUI 會呼叫 `xcrun metal`（讀碼）。runner 沒有 Metal 工具鏈時，加一步 `xcodebuild -downloadComponent MetalToolchain`。
 - YAML 裡不寫註解。
 
-合併前開分支保護：兩個 `test` 必要、`enforce_admins: true`、不准強制推送（和 tauri-template 一樣）。
+合併前開分支保護：`test (windows-latest)`、`macos` 必要、`enforce_admins: true`、不准強制推送（和 tauri-template 一樣）。
 
 ### 植入錯誤
 | 植入 | 預期 |
@@ -242,7 +242,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 
 ### 單位 1：先確認 CI 開得了視窗（做不到就停）
 1. 寫最小的執行器：開 app、`windows`、`click`、`screenshot`、`quit`，並記錄視窗出現在哪個桌面、前景是誰。Windows 可參考 `.decisions/gpui-spike/probe/e2e/src/main.rs`。
-2. 開草稿 PR，在 `windows-latest`、`macos-latest` 跑，截圖用 artifact 抓下來**親眼看過**，不能只看 `ok:true`。
+2. 開草稿 PR，在 `windows-latest`、`macos-26-intel` 跑，截圖用 artifact 抓下來**親眼看過**，不能只看 `ok:true`。
 3. 判斷：
    - 任何一個平台截不出正常的圖 → 停下來，寫清楚錯誤和試過的方法，找 user 改規格「驗證」一節。
    - Mac 的視窗出現在畫面上，或變成前景 → 照規格的已知風險處理：本機不跑 Mac 的 e2e，執行器在 Mac 沒有 `CI` 環境變數時直接停止並說明，CI 照跑。這項不用再問。

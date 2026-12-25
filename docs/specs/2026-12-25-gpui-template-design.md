@@ -106,7 +106,8 @@ driver 測不到輸入法、原生選單、檔案對話框，這些列進手動�
 和 `tauri-template` 一樣：開發時 `debug` 以上輸出到終端機；正式版 `info` 以上寫進系統 log 資料夾，單檔最多 5 MB，留 2 個舊檔。panic 時先把訊息和 backtrace 寫進 log 再結束。內容一律英文。用哪個套件由計畫決定。
 
 ### CI
-- 必要檢查：`test (windows-latest)`、`test (macos-latest)`、`e2e (windows-latest)`、`e2e (macos-latest)`、`deny`。main 開分支保護，管理員也一樣。
+- 必要檢查：`test (windows-latest)`、`e2e (windows-latest)`、`macos`、`deny`。main 開分支保護，管理員也一樣。
+- macOS 跑 `macos-26-intel`，由把關 job `macos` 決定能不能合併：通過就過；排不到機器（一步都沒跑）也過，但留警告；其他情況擋。和 `tauri-template` 一樣，因為 `macos-latest` 常排不到機器。GitHub 預計 2027 秋停掉 Intel 的 macOS 機器，到時改回 `macos-latest`，把關裡的 job 名稱一起改。
 - `deny`：授權、禁用套件、來源只准 crates.io。授權清單比 `tauri-template` 多 `0BSD`、`BSL-1.0`。
 - 漏洞檢查每週跑一次，`Cargo.lock` 改動時也跑，失敗就開或更新 issue，不列入必要檢查。
 
