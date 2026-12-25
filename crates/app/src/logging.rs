@@ -1,17 +1,22 @@
 use std::backtrace::Backtrace;
+use std::fs::{self, File, TryLockError};
+use std::io::{self, Write as _};
 use std::panic;
 use std::path::{Path, PathBuf};
 
+use flexi_logger::writers::{ArcFileLogWriter, FileLogWriter, LogWriter};
 use flexi_logger::{
-    Cleanup, Criterion, FileSpec, FlexiLoggerError, Logger, LoggerHandle, Naming, detailed_format,
+    Cleanup, Criterion, DeferredNow, FileSpec, FlexiLoggerError, Logger, LoggerHandle, Naming,
+    detailed_format,
 };
 use gpui_template_core::Places;
-use log::LevelFilter;
+use log::{LevelFilter, Record};
 
 use crate::APP_NAME;
 
 pub(crate) const MAX_FILE_BYTES: u64 = 5_000_000;
 pub(crate) const KEEP_OLD_FILES: usize = 2;
+const LOG_NAMES: usize = 9;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct LogPolicy {
@@ -40,20 +45,21 @@ pub fn log_policy(debug: bool, places: &Places, e2e: bool) -> LogPolicy {
 }
 
 pub fn start_logging(policy: LogPolicy) {
-    let logger = || {
-        Logger::with(policy.level)
-            .format(detailed_format)
-            .panic_if_error_channel_is_broken(false)
+    let logger = Logger::with(policy.level)
+        .format(detailed_format)
+        .panic_if_error_channel_is_broken(false);
+    let mut problems = Vec::new();
+    let file = match &policy.sink {
+        Sink::Stderr => None,
+        Sink::Folder(folder) => first_free_log(folder, &mut problems),
     };
-    let started = match &policy.sink {
-        Sink::Stderr => logger().log_to_stderr().start(),
-        Sink::Folder(folder) => to_files(logger(), folder).start().or_else(|error| {
-            let started = logger().log_to_stderr().start();
-            log::warn!("cannot log to {}: {error}", folder.display());
-            started
-        }),
-    };
-    keep_until_the_app_ends(started);
+    keep_until_the_app_ends(match file {
+        Some(file) => logger.log_to_writer(Box::new(file)).start(),
+        None => logger.log_to_stderr().start(),
+    });
+    for problem in problems {
+        log::warn!("cannot log to {problem}");
+    }
     log_panics();
     log::info!("{APP_NAME} {} started", env!("CARGO_PKG_VERSION"));
 }
@@ -67,19 +73,79 @@ fn log_panics() {
     }));
 }
 
-fn to_files(logger: Logger, folder: &Path) -> Logger {
-    let name = FileSpec::default()
-        .directory(folder)
-        .basename(env!("CARGO_PKG_NAME"));
-    logger
-        .log_to_file(name)
-        .append()
-        .rotate(
-            Criterion::Size(MAX_FILE_BYTES),
-            Naming::Numbers,
-            Cleanup::KeepLogFiles(KEEP_OLD_FILES),
-        )
-        .cleanup_in_background_thread(false)
+struct LogFile {
+    writer: ArcFileLogWriter,
+    _claim: File,
+}
+
+impl LogFile {
+    fn open(folder: &Path, name: &str) -> io::Result<Self> {
+        let claim = claim(&folder.join(format!("{name}.lock")))?;
+        let (mut writer, _) =
+            FileLogWriter::builder(FileSpec::default().directory(folder).basename(name))
+                .format(detailed_format)
+                .append()
+                .rotate(
+                    Criterion::Size(MAX_FILE_BYTES),
+                    Naming::Numbers,
+                    Cleanup::KeepLogFiles(KEEP_OLD_FILES),
+                )
+                .cleanup_in_background_thread(false)
+                .try_build_with_handle()
+                .map_err(io::Error::other)?;
+        open_the_file_now(&mut writer)?;
+        Ok(Self {
+            writer,
+            _claim: claim,
+        })
+    }
+}
+
+impl LogWriter for LogFile {
+    fn write(&self, now: &mut DeferredNow, record: &Record) -> io::Result<()> {
+        LogWriter::write(&*self.writer, now, record)
+    }
+
+    fn flush(&self) -> io::Result<()> {
+        LogWriter::flush(&*self.writer)
+    }
+}
+
+fn first_free_log(folder: &Path, problems: &mut Vec<String>) -> Option<LogFile> {
+    if let Err(error) = fs::create_dir_all(folder).and_then(|()| fs::read_dir(folder)) {
+        problems.push(format!("{}: {error}", folder.display()));
+        return None;
+    }
+    (1..=LOG_NAMES).find_map(|number| {
+        let name = log_name(number);
+        LogFile::open(folder, &name)
+            .map_err(|error| problems.push(format!("{name}: {error}")))
+            .ok()
+    })
+}
+
+fn open_the_file_now(writer: &mut ArcFileLogWriter) -> io::Result<usize> {
+    writer.write(&[])
+}
+
+fn log_name(number: usize) -> String {
+    match number {
+        1 => env!("CARGO_PKG_NAME").to_string(),
+        _ => format!("{}-{number}", env!("CARGO_PKG_NAME")),
+    }
+}
+
+fn claim(path: &Path) -> io::Result<File> {
+    let file = File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path)?;
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(TryLockError::WouldBlock) => Err(io::Error::other("another open app is using it")),
+        Err(TryLockError::Error(error)) => Err(error),
+    }
 }
 
 fn keep_until_the_app_ends(started: Result<LoggerHandle, FlexiLoggerError>) {

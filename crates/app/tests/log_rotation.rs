@@ -28,6 +28,7 @@ fn a_release_keeps_the_newest_log_and_two_full_ones() {
     let mut files: Vec<_> = fs::read_dir(&places.logs)
         .unwrap()
         .map(|file| file.unwrap().path())
+        .filter(|file| file.extension().is_some_and(|kind| kind == "log"))
         .collect();
     files.sort();
     let names: Vec<_> = files

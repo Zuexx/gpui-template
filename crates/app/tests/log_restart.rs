@@ -19,5 +19,10 @@ fn opening_the_app_again_continues_the_same_log() {
     let log = fs::read_to_string(file).unwrap();
     assert!(log.starts_with("from yesterday\n["), "{log}");
     assert!(log.ends_with(" started\n"), "{log}");
-    assert_eq!(fs::read_dir(&places.logs).unwrap().count(), 1);
+    let mut names: Vec<_> = fs::read_dir(&places.logs)
+        .unwrap()
+        .map(|file| file.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert_eq!(names, ["gpui-template.lock", "gpui-template_rCURRENT.log"]);
 }

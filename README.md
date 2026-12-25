@@ -61,7 +61,11 @@ docs/specs, plans    規格與計畫
 | e2e | `debug` 以上 | `e2e/out/<流程>/app.log` |
 | 正式版 | `info` 以上 | Windows `%LOCALAPPDATA%\dev.zuexx.gpuitemplate\logs`，macOS `~/Library/Logs/dev.zuexx.gpuitemplate` |
 
-正式版目前的檔案是 `gpui-template_rCURRENT.log`，滿 5 MB 換檔，留 2 個舊檔。資料夾建不起來時改寫到 stderr，app 照常打開。panic 的訊息和 backtrace 會先寫進 log。
+正式版目前的檔案是 `gpui-template_rCURRENT.log`，滿 5 MB 換檔，留 2 個舊檔。panic 的訊息和 backtrace 會先寫進 log。
+
+同時開兩個 app 時各寫各的：第二個寫 `gpui-template-2_rCURRENT.log`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個檔名，新的檔案第一行會寫原因，所以找 log 時看修改時間最新的那個。`.lock` 檔用來記住檔名有人在用，不用理它。資料夾建不起來或九個檔名都不能用時改寫到 stderr，app 照常打開；Windows 正式版沒有終端機，這時要從別的程式接走 stderr 才看得到。
+
+Windows 把正式版給別人時，`target\release\gpui_template.pdb` 要和 exe 放在同一個資料夾，檔名不能改。少了它，log 裡的 backtrace 幾乎全是 `<unknown>`，事後也補不回來；panic 的訊息和行號還在。
 
 ## 會被擋下的寫法
 錯誤訊息都寫了該怎麼改。規則在三個地方：
