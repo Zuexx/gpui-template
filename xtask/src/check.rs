@@ -10,6 +10,11 @@ pub struct Step {
     pub passes: fn() -> Result<bool>,
 }
 
+pub const CLIPPY: [&[&str]; 2] = [
+    &["--workspace"],
+    &["--package", "gpui-template", "--features", "driver"],
+];
+
 pub const STEPS: [Step; 4] = [
     Step {
         name: "fmt",
@@ -21,10 +26,7 @@ pub const STEPS: [Step; 4] = [
     },
     Step {
         name: "clippy",
-        passes: || {
-            let clippy = ["clippy", "--workspace", "--all-targets", "--locked"];
-            runs(&[&clippy[..], &["--", "-D", "warnings"]].concat())
-        },
+        passes: clippy_passes,
     },
     Step {
         name: "test",
@@ -54,4 +56,14 @@ pub fn first_failure(steps: &[Step]) -> Result<Option<&'static str>> {
 
 fn runs(arguments: &[&str]) -> Result<bool> {
     Ok(cargo().args(arguments).status()?.success())
+}
+
+fn clippy_passes() -> Result<bool> {
+    for packages in CLIPPY {
+        let rest = ["--all-targets", "--locked", "--", "-D", "warnings"];
+        if !runs(&[&["clippy"], packages, &rest].concat())? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
