@@ -5,9 +5,11 @@ mod preferences;
 mod settings_page;
 mod shell;
 mod theme;
+mod window;
 
 pub use preferences::{Preferences, Speaks};
 pub use shell::Shell;
+pub use window::{WINDOW_MIN_SIZE, WINDOW_SIZE, window_options};
 
 use gpui_kit::{App, WindowAppearance};
 use gpui_template_core::SettingsFile;

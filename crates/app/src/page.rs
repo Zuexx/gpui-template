@@ -9,7 +9,7 @@ use crate::Speaks as _;
 pub const FORM_WIDTH: Pixels = px(480.);
 
 pub fn page(title: Text, cx: &App) -> Div {
-    v_flex().flex_1().h_full().p_8().gap_6().child(
+    v_flex().flex_1().min_w_0().h_full().p_8().gap_6().child(
         Label::new(title.to(cx.lang()))
             .id("page-title")
             .line_height(phi())

@@ -1,10 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use gpui_kit::QuitMode;
 use gpui_kit::assets::Assets;
-use gpui_kit::component::TitleBar;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, QuitMode, WindowBounds, WindowOptions, px, size};
-use gpui_template::{APP_NAME, Shell};
+use gpui_template::{Shell, window_options};
 use gpui_template_core::{IDENTIFIER, Places, SettingsFile};
 
 fn main() {
@@ -31,13 +30,4 @@ fn places() -> Places {
         log::warn!("no user folders on this system, settings go to the temporary folder");
         Places::under(&std::env::temp_dir().join(IDENTIFIER))
     })
-}
-
-fn window_options(cx: &App) -> WindowOptions {
-    let mut options = TitleBar::window_options();
-    options.window_bounds = Some(WindowBounds::centered(None, size(px(960.), px(600.)), cx));
-    if let Some(titlebar) = &mut options.titlebar {
-        titlebar.title = Some(APP_NAME.into());
-    }
-    options
 }

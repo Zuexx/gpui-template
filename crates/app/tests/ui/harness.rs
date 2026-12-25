@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use gpui_kit::base::Root;
 use gpui_kit::test::{ElementSnapshot, TestWindowExt as _};
 use gpui_kit::{
-    App, AppContext as _, TestAppContext, Window, WindowAppearance, WindowHandle, px, size,
+    App, AppContext as _, Pixels, Size, TestAppContext, Window, WindowAppearance, WindowHandle,
 };
-use gpui_template::Shell;
+use gpui_template::{Shell, WINDOW_SIZE};
 use gpui_template_core::{Places, Settings, SettingsFile};
 use tempfile::TempDir;
 
@@ -77,7 +77,16 @@ impl<'a> Screen<'a> {
 
     pub fn open_on(system: System, home: &Home, cx: &'a mut TestAppContext) -> Self {
         system.start(home, cx);
-        let window = cx.open_window(size(px(960.), px(600.)), |window, cx| {
+        Self::open_window(WINDOW_SIZE, cx)
+    }
+
+    pub fn open_at(size: Size<Pixels>, home: &Home, cx: &'a mut TestAppContext) -> Self {
+        System::CHINESE_LIGHT.start(home, cx);
+        Self::open_window(size, cx)
+    }
+
+    fn open_window(size: Size<Pixels>, cx: &'a mut TestAppContext) -> Self {
+        let window = cx.open_window(size, |window, cx| {
             let shell = cx.new(|cx| Shell::new(window, cx));
             Root::new(shell, window, cx)
         });
@@ -131,6 +140,19 @@ impl<'a> Screen<'a> {
 
     pub fn shows(&mut self, id: &'static str) -> bool {
         self.look(|window, _| window.try_find(id).is_some())
+    }
+
+    pub fn assert_fits(&mut self, id: &'static str) {
+        self.look(|window, _| {
+            let element = window.find(id);
+            let bounds = element.bounds();
+            let window = window.viewport_size();
+            assert!(element.visible(), "{id} is not visible");
+            assert!(
+                bounds.right() <= window.width && bounds.bottom() <= window.height,
+                "{id} at {bounds:?} leaves the window, which is {window:?}"
+            );
+        });
     }
 
     pub fn is_chosen(&mut self, id: &'static str) -> bool {
