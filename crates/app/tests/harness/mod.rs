@@ -7,7 +7,7 @@ use gpui_kit::{
     App, AppContext as _, Pixels, Size, TestAppContext, Window, WindowAppearance, WindowHandle,
 };
 use gpui_template::{Shell, WINDOW_SIZE};
-use gpui_template_core::{Places, Settings, SettingsFile};
+use gpui_template_core::{Places, SettingsFile};
 use tempfile::TempDir;
 
 pub struct Home {
@@ -25,17 +25,8 @@ impl Home {
         Places::under(self.folder.path()).settings
     }
 
-    pub fn saved(&self) -> Settings {
-        assert!(self.settings_path().is_file(), "nothing was saved");
-        self.file().load().settings
-    }
-
     pub fn block_saving(&self) {
         fs::create_dir(self.settings_path()).unwrap();
-    }
-
-    pub fn unblock_saving(&self) {
-        fs::remove_dir(self.settings_path()).unwrap();
     }
 
     pub fn file(&self) -> SettingsFile {
@@ -52,10 +43,6 @@ impl System {
     pub const CHINESE_LIGHT: Self = Self {
         locale: "zh-TW",
         appearance: WindowAppearance::Light,
-    };
-    pub const ENGLISH_DARK: Self = Self {
-        locale: "en-US",
-        appearance: WindowAppearance::Dark,
     };
 
     pub fn start(self, home: &Home, cx: &mut TestAppContext) {
@@ -80,12 +67,7 @@ impl<'a> Screen<'a> {
         Self::open_window(WINDOW_SIZE, cx)
     }
 
-    pub fn open_at(size: Size<Pixels>, home: &Home, cx: &'a mut TestAppContext) -> Self {
-        System::CHINESE_LIGHT.start(home, cx);
-        Self::open_window(size, cx)
-    }
-
-    fn open_window(size: Size<Pixels>, cx: &'a mut TestAppContext) -> Self {
+    pub fn open_window(size: Size<Pixels>, cx: &'a mut TestAppContext) -> Self {
         let window = cx.open_window(size, |window, cx| {
             let shell = cx.new(|cx| Shell::new(window, cx));
             Root::new(shell, window, cx)
@@ -119,40 +101,8 @@ impl<'a> Screen<'a> {
         self.act(|window, cx| window.input(text, cx));
     }
 
-    pub fn press(&mut self, key: &str) {
-        self.act(|window, cx| window.press(key, cx));
-    }
-
-    pub fn text(&mut self, id: &'static str) -> Option<String> {
-        self.look(|window, _| {
-            let element = window.try_find(id)?;
-            element.value().map(str::to_owned)
-        })
-    }
-
-    pub fn label(&mut self, id: &'static str) -> Option<String> {
-        self.look(|window, _| window.find(id).label().map(str::to_owned))
-    }
-
     pub fn shows(&mut self, id: &'static str) -> bool {
         self.look(|window, _| window.try_find(id).is_some())
-    }
-
-    pub fn assert_fits(&mut self, id: &'static str) {
-        self.look(|window, _| {
-            let element = window.find(id);
-            let bounds = element.bounds();
-            let window = window.viewport_size();
-            assert!(element.visible(), "{id} is not visible");
-            assert!(
-                bounds.right() <= window.width && bounds.bottom() <= window.height,
-                "{id} at {bounds:?} leaves the window, which is {window:?}"
-            );
-        });
-    }
-
-    pub fn is_chosen(&mut self, id: &'static str) -> bool {
-        self.look(|window, _| window.find(id).checked() == Some(true))
     }
 
     pub fn go_to(&mut self, link: &str) {
@@ -166,15 +116,11 @@ impl<'a> Screen<'a> {
             window.within(row.unwrap()).click(SIDEBAR_ITEM, cx);
         });
     }
-
-    pub fn is_current_page(&mut self, link: &str) -> bool {
-        self.look(|window, _| sidebar_link(window, link).selected() == Some(true))
-    }
 }
 
 pub const SIDEBAR_ITEM: &str = "sidebar-item";
 
-fn sidebar_link(window: &Window, link: &str) -> ElementSnapshot {
+pub fn sidebar_link(window: &Window, link: &str) -> ElementSnapshot {
     window
         .find_all(SIDEBAR_ITEM)
         .into_iter()

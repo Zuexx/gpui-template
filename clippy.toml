@@ -1,0 +1,12 @@
+allow-unwrap-in-tests = true
+
+disallowed-methods = [
+    { path = "gpui::App::open_window", reason = "driver 看不到這樣開的視窗，e2e 就測不到它。改用 gpui_kit::open_window" },
+    { path = "gpui::AsyncApp::open_window", reason = "driver 看不到這樣開的視窗，e2e 就測不到它。用 cx.update 拿到 App，再用 gpui_kit::open_window" },
+    { path = "gpui::StatefulInteractiveElement::on_click", reason = "這樣做的按鈕沒有鍵盤操作和焦點。改用 gpui-kit 的 Button 等元件，它們有自己的 on_click" },
+    { path = "gpui::rgb", reason = "寫死的顏色在切換主題時不會變。改用 cx.theme() 的顏色，要新的顏色就加在 crates/app/src/theme.json" },
+    { path = "gpui::rgba", reason = "寫死的顏色在切換主題時不會變。改用 cx.theme() 的顏色，要新的顏色就加在 crates/app/src/theme.json" },
+    { path = "gpui::hsla", reason = "寫死的顏色在切換主題時不會變。改用 cx.theme() 的顏色，要新的顏色就加在 crates/app/src/theme.json" },
+    { path = "std::thread::sleep", reason = "會卡住整個畫面，在測試裡則是時快時慢。app 用 cx.background_executor().timer，e2e 流程用 wait_for" },
+    { path = "gpui::Task::detach", reason = "工作失敗時錯誤會不見。會失敗的用 detach_and_log_err，不會失敗的把 Task 存在畫面的 struct 裡" },
+]

@@ -8,7 +8,10 @@ edition = "2024"
 rust-version = "1.101"
 publish = false
 
-[workspace.lints]
+[workspace.lints.clippy]
+disallowed_methods = "deny"
+unwrap_used = "deny"
+wildcard_imports = "deny"
 
 [workspace.dependencies]
 anyhow = "1"
