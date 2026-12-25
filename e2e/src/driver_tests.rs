@@ -161,7 +161,7 @@ fn a_click_waits_until_the_element_can_be_pressed() {
             format!(r#"{{"ok":{pressed},"error":"clicked too early"}}"#)
         } else {
             looks += usize::from(line.starts_with("find"));
-            let save = json!({"label": "Save", "visible": true, "disabled": looks <= 2});
+            let save = json!({"label": "Save", "visible": looks > 1, "disabled": looks == 2});
             ok(&json!([save]))
         })
     });
