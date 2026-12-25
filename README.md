@@ -63,7 +63,9 @@ docs/specs, plans    規格與計畫
 
 正式版寫進裡面的 `gpui-template` 資料夾，目前的檔案是 `rCURRENT.log`，滿 5 MB 換檔，留 2 個舊檔。panic 的訊息和 backtrace 會先寫進 log。
 
-同時開兩個 app 時各寫各的：第二個寫進 `gpui-template-2`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個資料夾，新的 log 第一行會寫原因。所以找 log 時每個資料夾的 `rCURRENT.log` 都要打開，看最後一行的時間，最新的才是剛才那個。不要看檔案的修改時間：app 還開著時，Windows 顯示的是舊的。
+同時開兩個 app 時各寫各的：第二個寫進 `gpui-template-2`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個資料夾，新的 log 第一行會寫原因。所以找 log 時每個資料夾的 `rCURRENT.log` 都要打開，比最後一個有時間的行，最晚的才是剛才那個。不要看檔案的修改時間：app 還開著時，Windows 顯示的是舊的。
+
+app 當掉時，最後一個有時間的行寫著 `panicked at`，後面接著幾十行沒有時間的 backtrace，要從檔尾往上找。另一個 app 還開著時，它的時間可能更晚，所以找當掉的 app 要認 `panicked at`，不能只比時間。
 
 `.lock` 檔用來記住資料夾有人在用，不用理它。資料夾建不起來或九個都不能用時改寫到 stderr，app 照常打開；Windows 正式版沒有終端機，這時要從別的程式接走 stderr 才看得到。
 
