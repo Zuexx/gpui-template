@@ -3,15 +3,27 @@
 use gpui_kit::QuitMode;
 use gpui_kit::assets::Assets;
 use gpui_kit::prelude::*;
-use gpui_template::{Shell, window_options};
+use gpui_template::{Shell, log_policy, start_logging, window_options};
 use gpui_template_core::{IDENTIFIER, Places, SettingsFile};
 
 fn main() {
+    let known = known_places();
+    let places = known
+        .clone()
+        .unwrap_or_else(|| Places::under(&std::env::temp_dir().join(IDENTIFIER)));
+    start_logging(log_policy(
+        cfg!(debug_assertions),
+        &places,
+        cfg!(feature = "driver"),
+    ));
+    if known.is_none() {
+        log::warn!("no user folders on this system, using the temporary folder");
+    }
     gpui_kit::application()
         .with_assets(Assets)
         .with_quit_mode(QuitMode::LastWindowClosed)
-        .run(|cx| {
-            let settings = SettingsFile::new(places().settings);
+        .run(move |cx| {
+            let settings = SettingsFile::new(places.settings);
             gpui_template::start(
                 settings,
                 sys_locale::get_locale(),
@@ -25,13 +37,10 @@ fn main() {
         });
 }
 
-fn places() -> Places {
+fn known_places() -> Option<Places> {
     #[cfg(feature = "driver")]
     if let Some(home) = std::env::var_os("APP_E2E_HOME") {
-        return Places::under(home.as_ref());
+        return Some(Places::under(home.as_ref()));
     }
-    Places::system().unwrap_or_else(|| {
-        log::warn!("no user folders on this system, settings go to the temporary folder");
-        Places::under(&std::env::temp_dir().join(IDENTIFIER))
-    })
+    Places::system()
 }

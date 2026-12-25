@@ -8,6 +8,8 @@ use flexi_logger::{
 use gpui_template_core::Places;
 use log::LevelFilter;
 
+use crate::APP_NAME;
+
 pub(crate) const MAX_FILE_BYTES: u64 = 5_000_000;
 pub(crate) const KEEP_OLD_FILES: usize = 2;
 
@@ -53,6 +55,7 @@ pub fn start_logging(policy: LogPolicy) {
     };
     keep_until_the_app_ends(started);
     log_panics();
+    log::info!("{APP_NAME} {} started", env!("CARGO_PKG_VERSION"));
 }
 
 fn log_panics() {

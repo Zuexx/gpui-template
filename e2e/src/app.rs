@@ -1,8 +1,8 @@
-use std::fs::OpenOptions;
+use std::fs::{self, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context as _, Result, ensure};
 use gpui_template_core::{Places, Settings, SettingsFile};
 use tempfile::TempDir;
 
@@ -109,6 +109,10 @@ impl App {
         Ok(())
     }
 
+    pub fn log(&self) -> Result<String> {
+        fs::read_to_string(self.place.log_path()).context("cannot read the log of the app")
+    }
+
     pub(crate) fn screenshots(&self) -> usize {
         self.screenshots
     }
@@ -128,11 +132,15 @@ impl App {
 }
 
 impl Place {
+    fn log_path(&self) -> PathBuf {
+        self.out.join("app.log")
+    }
+
     fn start(&self) -> Result<Running> {
         let log = OpenOptions::new()
             .create(true)
             .append(true)
-            .open(self.out.join("app.log"))?;
+            .open(self.log_path())?;
         let (process, to_app, from_app) = self.stage.launch(Launch {
             program: self.program.clone(),
             set: vec![

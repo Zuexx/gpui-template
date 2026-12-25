@@ -53,6 +53,17 @@ fn a_failed_flow_leaves_a_picture_and_the_log() {
 }
 
 #[test]
+fn a_flow_can_read_what_the_app_logged() {
+    let out = TempDir::new().unwrap();
+    play(&out, |app| {
+        app.screenshot("any")?;
+        assert!(app.log()?.contains("started with"));
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
 fn the_app_starts_in_chinese_and_light_and_keeps_its_folder_after_a_restart() {
     let out = TempDir::new().unwrap();
     play(&out, |app| {
