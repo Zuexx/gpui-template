@@ -65,7 +65,7 @@ docs/specs, plans    規格與計畫
 
 同時開兩個 app 時各寫各的：第二個寫進 `gpui-template-2`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個資料夾，新的 log 第一行會寫原因。所以找 log 時每個資料夾的 `rCURRENT.log` 都要打開，比最後一個有時間的行，最晚的才是剛才那個。不要看檔案的修改時間：app 還開著時，Windows 顯示的是舊的。
 
-app 當掉時，最後一個有時間的行寫著 `panicked at`，後面接著幾十行沒有時間的 backtrace，要從檔尾往上找。另一個 app 還開著時，它的時間可能更晚，所以找當掉的 app 要認 `panicked at`，不能只比時間。
+要找 app 為什麼當掉，在每個 `rCURRENT.log` 搜尋 `panicked at`，用那一行的時間認是哪一次。不要只看檔尾：當掉後重開過的話，後面還有新的 log。原因寫在 `panicked at` 的下一行，再後面是幾十行沒有時間的 backtrace。同一次當掉可能有連著兩個 `panicked at`，下一行寫 `cannot unwind` 的那個不是原因，看它前面那個。
 
 `.lock` 檔用來記住資料夾有人在用，不用理它。資料夾建不起來或九個都不能用時改寫到 stderr，app 照常打開；Windows 正式版沒有終端機，這時要從別的程式接走 stderr 才看得到。
 
