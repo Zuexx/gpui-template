@@ -41,7 +41,7 @@ impl GreetPage {
 
     fn greet(&mut self, cx: &mut Context<Self>) {
         let name = self.name.read(cx).value();
-        self.outcome = Some(self.greeter.greet(&name));
+        let _ = self.greeter.greet(&name);
         cx.notify();
     }
 }
