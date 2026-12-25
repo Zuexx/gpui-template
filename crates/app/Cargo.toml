@@ -5,6 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+driver = ["gpui-kit/driver"]
+
 [dependencies]
 gpui-kit.workspace = true
 gpui-template-core.workspace = true
