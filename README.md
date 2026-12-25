@@ -24,8 +24,8 @@
 ## 資料夾結構
 
 ```
-crates/core/         邏輯、設定檔、中英切換。不能依賴 GPUI，tests/no_gpui.rs 會擋
-crates/app/
+crates/core/         邏輯、設定檔、中英切換，程式裡叫 app_core。不能依賴 GPUI，tests/no_gpui.rs 會擋
+crates/app/          畫面，程式裡叫 app
   src/main.rs        開視窗
   src/shell.rs       標題列、側邊欄、換頁
   src/greet_page.rs  打招呼頁

@@ -176,7 +176,7 @@ fn chinese_text_outside_the_translation_macros_is_found_where_it_starts() {
 fn both_languages_of_the_translation_macros_are_allowed() {
     for text in [
         r#"tr!("設定", "Settings")"#,
-        r#"gpui_template_core::tr!["中文", "中文",]"#,
+        r#"app_core::tr!["中文", "中文",]"#,
         r#"trf!("你好，{}！", "Hello, {}!", name)"#,
         r#"page(f(a, b), tr!("設定", "Settings"), cx)"#,
         r#"let 名字 = "plain — “text”…";"#,

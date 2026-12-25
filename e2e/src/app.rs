@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, ensure};
-use gpui_template_core::{Places, Settings, SettingsFile};
+use app_core::{Places, Settings, SettingsFile};
 use tempfile::TempDir;
 
 use crate::driver::{Driver, Patience};

@@ -43,7 +43,12 @@ fn the_identifier_must_work_as_a_folder_name() {
 
 #[test]
 fn the_display_name_must_fit_in_rust_and_json_strings_unescaped() {
-    for display in ["Demo App", "小鎮", "Zoë's {demo} & more"] {
+    for display in [
+        "Demo App",
+        "小鎮",
+        "Zoë's {demo} & more",
+        "👩\u{200d}🚀 ❤\u{fe0f}",
+    ] {
         assert_eq!(
             Names::new("demo", display, None).unwrap().display(),
             display
@@ -55,6 +60,35 @@ fn the_display_name_must_fit_in_rust_and_json_strings_unescaped() {
             "{display:?}"
         );
     }
+}
+
+#[test]
+fn the_display_name_has_no_character_that_cannot_be_seen() {
+    for hidden in [
+        '\u{ad}', '\u{61c}', '\u{200b}', '\u{200e}', '\u{200f}', '\u{2028}', '\u{202a}',
+        '\u{202e}', '\u{2060}', '\u{2066}', '\u{2069}', '\u{feff}',
+    ] {
+        let display = format!("A{hidden}B");
+        assert!(
+            refused("demo", &display, None).contains("看不見"),
+            "{display:?}"
+        );
+    }
+}
+
+#[test]
+fn a_new_name_that_contains_an_old_one_is_not_replaced_again() {
+    let names = Names::new(
+        "my-gpui-template",
+        "GPUI Template gpui-template",
+        Some("com.example.gpui-template-demo"),
+    )
+    .unwrap();
+    assert_eq!(
+        names.rename("dev.zuexx.gpuitemplate|GPUI Template|gpui-template|gpui_template.pdb"),
+        "com.example.gpui-template-demo|GPUI Template gpui-template|my-gpui-template|\
+         my_gpui_template.pdb"
+    );
 }
 
 #[test]

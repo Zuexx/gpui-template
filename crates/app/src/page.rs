@@ -1,8 +1,8 @@
+use app_core::Text;
 use gpui_kit::component::label::Label;
 use gpui_kit::component::v_flex;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Div, FontWeight, Pixels, phi, px};
-use gpui_template_core::Text;
 
 use crate::Speaks as _;
 

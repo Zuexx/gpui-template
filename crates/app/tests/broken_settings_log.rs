@@ -2,9 +2,9 @@
 
 use std::fs;
 
+use app::{Preferences, log_policy, start_logging};
+use app_core::{Places, Settings, SettingsFile};
 use gpui_kit::{TestAppContext, WindowAppearance};
-use gpui_template::{Preferences, log_policy, start_logging};
-use gpui_template_core::{Places, Settings, SettingsFile};
 use tempfile::TempDir;
 
 #[gpui_kit::test]
@@ -16,7 +16,7 @@ fn a_broken_settings_file_is_a_warning_in_the_log(cx: &mut TestAppContext) {
 
     let settings = SettingsFile::new(places.settings);
     cx.update(|cx| {
-        gpui_template::start(settings, None, WindowAppearance::Light, cx);
+        app::start(settings, None, WindowAppearance::Light, cx);
         assert_eq!(Preferences::settings(cx), Settings::default());
     });
 

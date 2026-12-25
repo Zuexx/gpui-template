@@ -18,8 +18,13 @@ fn run(program: &str, folder: &Path, arguments: &[&str]) -> Output {
         .unwrap()
 }
 
+fn git_output(repo: &Path, arguments: &[&str]) -> Output {
+    let mut git = new_project::git(repo).unwrap();
+    git.args(arguments).output().unwrap()
+}
+
 fn git(repo: &Path, arguments: &[&str]) -> String {
-    let output = run("git", repo, arguments);
+    let output = git_output(repo, arguments);
     assert!(output.status.success(), "{arguments:?} {output:?}");
     String::from_utf8(output.stdout).unwrap()
 }
@@ -68,7 +73,7 @@ fn a_new_project_is_ready_to_work_on() {
         .into_iter()
         .chain(patterns)
         .collect();
-    let left = run("git", &project, &search);
+    let left = git_output(&project, &search);
     assert_eq!(String::from_utf8_lossy(&left.stdout), "");
     assert_eq!(left.status.code(), Some(1), "{left:?}");
     let files = git(&project, &["ls-files"]);
@@ -76,6 +81,11 @@ fn a_new_project_is_ready_to_work_on() {
         !old_names.iter().any(|name| files.contains(name)),
         "{files}"
     );
+
+    let as_an_identifier = ["grep", "--line-number", "zebra_app", "--", "*.rs", "*.toml"];
+    let in_code = git_output(&project, &as_an_identifier);
+    assert_eq!(String::from_utf8_lossy(&in_code.stdout), "");
+    assert_eq!(in_code.status.code(), Some(1), "{in_code:?}");
 
     let read = |file: &str| fs::read_to_string(project.join(file)).unwrap();
     assert!(read("crates/app/src/lib.rs").contains("APP_NAME: &str = \"小 Zebra\""));
@@ -104,10 +114,58 @@ fn a_new_project_is_ready_to_work_on() {
 }
 
 #[test]
+fn a_repository_inherited_from_a_git_hook_is_left_alone() {
+    let folder = TempDir::new().unwrap();
+    let other = folder.path().join("other");
+    fs::create_dir(&other).unwrap();
+    git(&other, &["init", "--quiet"]);
+    let commit = ["commit", "--quiet", "--allow-empty", "--message", "any"];
+    git(&other, &[&AUTHOR[..], &commit].concat());
+
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "a_new_project_is_ready_to_work_on"])
+        .env("GIT_DIR", other.join(".git"))
+        .env("GIT_WORK_TREE", &other)
+        .env("GIT_INDEX_FILE", other.join(".git/index"))
+        .output()
+        .unwrap();
+
+    let said = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{said}");
+    assert!(said.contains("1 passed"), "{said}");
+    assert_eq!(git(&other, &["rev-list", "--count", "--all"]), "1\n");
+    assert_eq!(git(&other, &["status", "--porcelain"]), "");
+}
+
+#[test]
+fn the_blank_documents_are_the_committed_ones() {
+    let folder = TempDir::new().unwrap();
+    let template = template_with_what_is_about_to_be_committed(folder.path());
+    let blank = template.join("tools/new-project/blank");
+    let write_both = |text: &str| {
+        for document in ["HANDOFF.md", "PLAN.md"] {
+            fs::write(blank.join(document), text).unwrap();
+        }
+    };
+    write_both("committed");
+    let commit = ["commit", "--quiet", "--all", "--message", "any"];
+    git(&template, &[&AUTHOR[..], &commit].concat());
+    write_both("draft");
+    let project = folder.path().join("demo");
+
+    create(&template, &project, "Demo", None, &AUTHOR).unwrap();
+
+    for document in ["HANDOFF.md", "PLAN.md"] {
+        let written = fs::read_to_string(project.join(document)).unwrap();
+        assert_eq!(written, "committed", "{document}");
+    }
+}
+
+#[test]
 fn a_name_that_would_not_compile_is_refused_before_anything_is_written() {
     let folder = TempDir::new().unwrap();
     let template = template_with_what_is_about_to_be_committed(folder.path());
-    for slug in ["serde", "xtask", "core", "match"] {
+    for slug in ["serde", "xtask", "fake-app", "core", "match"] {
         let project = folder.path().join(slug);
         let error = create(&template, &project, "Demo", None, &AUTHOR).unwrap_err();
         assert!(format!("{error:#}").contains(slug), "{error:#}");

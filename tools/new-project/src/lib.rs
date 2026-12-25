@@ -4,9 +4,12 @@ mod files;
 mod names;
 mod snapshot;
 
+pub use command::git;
 pub use create::create;
 pub use names::Names;
 
+#[cfg(test)]
+mod command_tests;
 #[cfg(test)]
 mod create_tests;
 #[cfg(test)]

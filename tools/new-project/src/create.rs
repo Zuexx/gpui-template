@@ -5,9 +5,10 @@ use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context as _, Result, bail, ensure};
+use serde_json::Value;
 use tempfile::TempDir;
 
-use crate::command::output;
+use crate::command::{git, output};
 use crate::files::{is_copied, renamed};
 use crate::names::Names;
 use crate::snapshot::Snapshot;
@@ -15,10 +16,8 @@ use crate::snapshot::Snapshot;
 const CRATES_OF_RUST: [&str; 4] = ["alloc", "core", "proc-macro", "std"];
 const WORKSPACE_MEMBER: &str = "    \"tools/new-project\",\n";
 const FIRST_VERSION: &str = "0.1.0-beta.0";
-const BLANK: [(&str, &str); 2] = [
-    ("HANDOFF.md", include_str!("../blank/HANDOFF.md")),
-    ("PLAN.md", include_str!("../blank/PLAN.md")),
-];
+const BLANK: &str = "tools/new-project/blank";
+const BLANK_FILES: [&str; 2] = ["HANDOFF.md", "PLAN.md"];
 
 pub fn create(
     template: &Path,
@@ -62,6 +61,10 @@ fn ensure_name_is_free(snapshot: &Snapshot, slug: &str) -> Result<()> {
         !used(slug) && !used(&format!("{slug}-core")) && !CRATES_OF_RUST.contains(&slug),
         "已經有叫「{slug}」或「{slug}-core」的套件，專案用同一個名稱會編譯不過。換一個資料夾名稱"
     );
+    ensure!(
+        !executables(snapshot)?.iter().any(|name| name == slug),
+        "範本裡已經有叫「{slug}」的執行檔，兩個會寫到同一個檔案。換一個資料夾名稱"
+    );
     let folder = TempDir::new()?;
     output(
         cargo()
@@ -70,6 +73,30 @@ fn ensure_name_is_free(snapshot: &Snapshot, slug: &str) -> Result<()> {
     )
     .with_context(|| format!("cargo 不接受「{slug}」當套件名稱。換一個資料夾名稱"))?;
     Ok(())
+}
+
+fn executables(snapshot: &Snapshot) -> Result<Vec<String>> {
+    let metadata = output(
+        cargo()
+            .args([
+                "metadata",
+                "--no-deps",
+                "--offline",
+                "--format-version",
+                "1",
+            ])
+            .current_dir(snapshot.folder()),
+    )?;
+    let metadata: Value = serde_json::from_slice(&metadata)?;
+    Ok(list(&metadata["packages"])
+        .flat_map(|package| list(&package["targets"]))
+        .filter(|target| list(&target["kind"]).any(|kind| kind == "bin"))
+        .filter_map(|target| target["name"].as_str().map(str::to_owned))
+        .collect())
+}
+
+fn list(value: &Value) -> impl Iterator<Item = &Value> {
+    value.as_array().into_iter().flatten()
 }
 
 fn write(snapshot: &Snapshot, project: &Path, names: &Names) -> Result<()> {
@@ -88,8 +115,8 @@ fn write(snapshot: &Snapshot, project: &Path, names: &Names) -> Result<()> {
 }
 
 fn content_of(snapshot: &Snapshot, file: &str) -> Result<Vec<u8>> {
-    if let Some((_, blank)) = BLANK.iter().find(|(name, _)| *name == file) {
-        return Ok(blank.as_bytes().to_vec());
+    if BLANK_FILES.contains(&file) {
+        return snapshot.read(&format!("{BLANK}/{file}"));
     }
     let content = snapshot.read(file)?;
     if file == "Cargo.toml" {
@@ -115,10 +142,7 @@ fn finish(snapshot: &Snapshot, project: &Path, git_options: &[&str]) -> Result<(
     cargo(&["update", "--workspace"])?;
     cargo(&["fmt", "--all"])?;
 
-    let git = |arguments: &[&str]| {
-        let mut git = Command::new("git");
-        output(git.args(git_options).args(arguments).current_dir(project))
-    };
+    let git = |arguments: &[&str]| output(git(project)?.args(git_options).args(arguments));
     git(&["init", "--quiet", "--initial-branch", "main"])?;
     git(&["add", "--all"])?;
     for file in snapshot.files() {

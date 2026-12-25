@@ -1,16 +1,15 @@
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 use tempfile::TempDir;
 
 use crate::snapshot::Snapshot;
 
 fn git(repo: &Path, arguments: &[&str]) -> String {
-    let output = Command::new("git")
+    let output = crate::git(repo)
+        .unwrap()
         .args(["-c", "user.name=test", "-c", "user.email=test@localhost"])
         .args(arguments)
-        .current_dir(repo)
         .output()
         .unwrap();
     assert!(output.status.success(), "{arguments:?} {output:?}");

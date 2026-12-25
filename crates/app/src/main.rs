@@ -1,10 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use app::{Shell, log_policy, start_logging, window_options};
+use app_core::{IDENTIFIER, Places, SettingsFile};
 use gpui_kit::QuitMode;
 use gpui_kit::assets::Assets;
 use gpui_kit::prelude::*;
-use gpui_template::{Shell, log_policy, start_logging, window_options};
-use gpui_template_core::{IDENTIFIER, Places, SettingsFile};
 
 fn main() {
     let known = known_places();
@@ -24,7 +24,7 @@ fn main() {
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(move |cx| {
             let settings = SettingsFile::new(places.settings);
-            gpui_template::start(
+            app::start(
                 settings,
                 sys_locale::get_locale(),
                 cx.window_appearance(),

@@ -1,11 +1,10 @@
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 use anyhow::{Context as _, Result};
 use tempfile::TempDir;
 
-use crate::command::output;
+use crate::command::{git, output};
 
 pub struct File {
     pub path: String,
@@ -21,7 +20,7 @@ impl Snapshot {
     pub fn of_last_commit(template: &Path) -> Result<Self> {
         let index_folder = TempDir::new()?;
         let index = index_folder.path().join("index");
-        let git = |arguments: &[&str]| git(template, &index, arguments);
+        let git = |arguments: &[&str]| git_with_index(template, &index, arguments);
 
         git(&["read-tree", "HEAD"])?;
         let files = String::from_utf8(git(&["ls-files", "--stage", "-z"])?)?
@@ -36,6 +35,10 @@ impl Snapshot {
             .context("暫存資料夾的路徑不是 UTF-8")?;
         git(&["checkout-index", "--all", &format!("--prefix={target}/")])?;
         Ok(Self { folder, files })
+    }
+
+    pub fn folder(&self) -> &Path {
+        self.folder.path()
     }
 
     pub fn files(&self) -> &[File] {
@@ -57,12 +60,11 @@ fn file(entry: &str) -> Result<File> {
     })
 }
 
-fn git(repo: &Path, index: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
+fn git_with_index(repo: &Path, index: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
     output(
-        Command::new("git")
+        git(repo)?
             .args(["-c", "core.autocrlf=false"])
             .args(arguments)
-            .current_dir(repo)
             .env("GIT_INDEX_FILE", index),
     )
 }

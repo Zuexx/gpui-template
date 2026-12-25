@@ -15,7 +15,7 @@ impl Names {
         );
         ensure!(
             is_plain_text(display),
-            "顯示名稱「{display}」會直接寫進程式和 JSON：不能是空的，前後不能有空白，也不能有 \"、\\ 和換行"
+            "顯示名稱「{display}」會直接寫進程式和 JSON：不能是空的，前後不能有空白，也不能有 \"、\\、換行和看不見的字元"
         );
         let identifier = match identifier {
             Some(given) => given.to_owned(),
@@ -45,10 +45,25 @@ impl Names {
     }
 
     pub fn rename(&self, text: &str) -> String {
-        text.replace("dev.zuexx.gpuitemplate", &self.identifier)
-            .replace("gpui_template", &self.slug.replace('-', "_"))
-            .replace("GPUI Template", &self.display)
-            .replace("gpui-template", &self.slug)
+        let with_underscores = self.slug.replace('-', "_");
+        let names = [
+            ("dev.zuexx.gpuitemplate", &self.identifier),
+            ("gpui_template", &with_underscores),
+            ("GPUI Template", &self.display),
+            ("gpui-template", &self.slug),
+        ];
+        let mut renamed = String::new();
+        let mut rest = text;
+        while let Some((start, old, new)) = names
+            .iter()
+            .filter_map(|(old, new)| Some((rest.find(old)?, old, new)))
+            .min_by_key(|(start, ..)| *start)
+        {
+            renamed.push_str(&rest[..start]);
+            renamed.push_str(new);
+            rest = &rest[start + old.len()..];
+        }
+        renamed + rest
     }
 }
 
@@ -75,5 +90,19 @@ fn is_identifier(text: &str) -> bool {
 fn is_plain_text(text: &str) -> bool {
     !text.is_empty()
         && text.trim() == text
-        && !text.contains(|c: char| c == '"' || c == '\\' || c.is_control())
+        && !text.contains(|c: char| c == '"' || c == '\\' || c.is_control() || is_invisible(c))
+}
+
+fn is_invisible(c: char) -> bool {
+    matches!(
+        c,
+        '\u{ad}'
+            | '\u{61c}'
+            | '\u{200b}'
+            | '\u{200e}'
+            | '\u{200f}'
+            | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}'
+            | '\u{feff}'
+    )
 }

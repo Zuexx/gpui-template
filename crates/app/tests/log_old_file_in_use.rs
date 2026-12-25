@@ -3,8 +3,8 @@
 use std::fs::{self, OpenOptions};
 use std::os::windows::fs::OpenOptionsExt;
 
-use gpui_template::{log_policy, start_logging};
-use gpui_template_core::Places;
+use app::{log_policy, start_logging};
+use app_core::Places;
 use tempfile::TempDir;
 
 const SHARE_READ_AND_WRITE_BUT_NOT_DELETE: u32 = 0x1 | 0x2;

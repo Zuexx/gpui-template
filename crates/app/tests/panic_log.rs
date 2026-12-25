@@ -4,8 +4,8 @@ use std::fs;
 use std::panic::{self, catch_unwind};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use gpui_template::{log_policy, start_logging};
-use gpui_template_core::Places;
+use app::{log_policy, start_logging};
+use app_core::Places;
 use tempfile::TempDir;
 
 #[test]
