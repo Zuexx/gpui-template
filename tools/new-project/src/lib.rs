@@ -8,6 +8,8 @@ pub use create::create;
 pub use names::Names;
 
 #[cfg(test)]
+mod create_tests;
+#[cfg(test)]
 mod files_tests;
 #[cfg(test)]
 mod names_tests;
