@@ -14,7 +14,7 @@ fn a_panic_is_in_the_log_before_the_previous_hook_runs() {
 
     let home = TempDir::new().unwrap();
     let places = Places::under(home.path());
-    let file = places.logs.join("gpui-template_rCURRENT.log");
+    let file = places.logs.join("gpui-template/rCURRENT.log");
     let seen_by_previous_hook = file.clone();
     panic::set_hook(Box::new(move |_| {
         let log = fs::read_to_string(&seen_by_previous_hook).unwrap_or_default();

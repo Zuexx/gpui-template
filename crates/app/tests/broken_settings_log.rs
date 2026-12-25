@@ -20,7 +20,7 @@ fn a_broken_settings_file_is_a_warning_in_the_log(cx: &mut TestAppContext) {
         assert_eq!(Preferences::settings(cx), Settings::default());
     });
 
-    let log = fs::read_to_string(places.logs.join("gpui-template_rCURRENT.log")).unwrap();
+    let log = fs::read_to_string(places.logs.join("gpui-template/rCURRENT.log")).unwrap();
     let warnings: Vec<_> = log.lines().filter(|line| line.contains("WARN")).collect();
     assert_eq!(warnings.len(), 1, "{log}");
     assert!(warnings[0].contains("settings.json"), "{log}");

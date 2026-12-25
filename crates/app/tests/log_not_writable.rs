@@ -10,13 +10,13 @@ use tempfile::TempDir;
 fn a_log_that_cannot_be_opened_is_replaced_by_the_next_one() {
     let home = TempDir::new().unwrap();
     let places = Places::under(home.path());
-    let blocked = places.logs.join("gpui-template_rCURRENT.log");
+    let blocked = places.logs.join("gpui-template/rCURRENT.log");
     fs::create_dir_all(&blocked).unwrap();
 
     start_logging(log_policy(false, &places, false));
     log::info!("a line from the app");
 
-    let next = places.logs.join("gpui-template-2_rCURRENT.log");
+    let next = places.logs.join("gpui-template-2/rCURRENT.log");
     let log = fs::read_to_string(next).unwrap();
     let warning = log.lines().next().unwrap();
     assert!(warning.contains("WARN"), "{log}");

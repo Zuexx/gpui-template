@@ -25,10 +25,9 @@ fn a_release_keeps_the_newest_log_and_two_full_ones() {
     log::debug!("too much detail for a release");
     log::info!("the last line");
 
-    let mut files: Vec<_> = fs::read_dir(&places.logs)
+    let mut files: Vec<_> = fs::read_dir(places.logs.join("gpui-template"))
         .unwrap()
         .map(|file| file.unwrap().path())
-        .filter(|file| file.extension().is_some_and(|kind| kind == "log"))
         .collect();
     files.sort();
     let names: Vec<_> = files
@@ -36,7 +35,7 @@ fn a_release_keeps_the_newest_log_and_two_full_ones() {
         .map(|file| file.file_name().unwrap().to_str().unwrap())
         .collect();
     assert_eq!(names.len(), 3, "{names:?}");
-    assert_eq!(names[2], "gpui-template_rCURRENT.log");
+    assert_eq!(names[2], "rCURRENT.log");
 
     let logs: Vec<_> = files
         .iter()

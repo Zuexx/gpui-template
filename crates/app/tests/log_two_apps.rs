@@ -40,10 +40,10 @@ fn a_busy_app_does_not_delete_the_log_of_another_open_app() {
     said.for_each(drop);
     assert!(other.wait().unwrap().success());
 
-    let logs: Vec<_> = fs::read_dir(&places.logs)
-        .unwrap()
+    let logs: Vec<_> = ["gpui-template", "gpui-template-2"]
+        .into_iter()
+        .flat_map(|name| fs::read_dir(places.logs.join(name)).unwrap())
         .map(|file| file.unwrap().path())
-        .filter(|file| file.extension().is_some_and(|kind| kind == "log"))
         .map(|file| fs::read_to_string(file).unwrap())
         .collect();
     for line in [

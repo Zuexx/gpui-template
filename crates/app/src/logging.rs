@@ -80,19 +80,21 @@ struct LogFile {
 
 impl LogFile {
     fn open(folder: &Path, name: &str) -> io::Result<Self> {
+        let own_folder = folder.join(name);
+        fs::create_dir_all(&own_folder)?;
+        fs::read_dir(&own_folder)?;
         let claim = claim(&folder.join(format!("{name}.lock")))?;
-        let (mut writer, _) =
-            FileLogWriter::builder(FileSpec::default().directory(folder).basename(name))
-                .format(detailed_format)
-                .append()
-                .rotate(
-                    Criterion::Size(MAX_FILE_BYTES),
-                    Naming::Numbers,
-                    Cleanup::KeepLogFiles(KEEP_OLD_FILES),
-                )
-                .cleanup_in_background_thread(false)
-                .try_build_with_handle()
-                .map_err(io::Error::other)?;
+        let (mut writer, _) = FileLogWriter::builder(only_rotation_names_in(own_folder))
+            .format(detailed_format)
+            .append()
+            .rotate(
+                Criterion::Size(MAX_FILE_BYTES),
+                Naming::Numbers,
+                Cleanup::KeepLogFiles(KEEP_OLD_FILES),
+            )
+            .cleanup_in_background_thread(false)
+            .try_build_with_handle()
+            .map_err(io::Error::other)?;
         open_the_file_now(&mut writer)?;
         Ok(Self {
             writer,
@@ -112,7 +114,7 @@ impl LogWriter for LogFile {
 }
 
 fn first_free_log(folder: &Path, problems: &mut Vec<String>) -> Option<LogFile> {
-    if let Err(error) = fs::create_dir_all(folder).and_then(|()| fs::read_dir(folder)) {
+    if let Err(error) = fs::create_dir_all(folder) {
         problems.push(format!("{}: {error}", folder.display()));
         return None;
     }
@@ -122,6 +124,10 @@ fn first_free_log(folder: &Path, problems: &mut Vec<String>) -> Option<LogFile> 
             .map_err(|error| problems.push(format!("{name}: {error}")))
             .ok()
     })
+}
+
+fn only_rotation_names_in(folder: PathBuf) -> FileSpec {
+    FileSpec::default().directory(folder).suppress_basename()
 }
 
 fn open_the_file_now(writer: &mut ArcFileLogWriter) -> io::Result<usize> {

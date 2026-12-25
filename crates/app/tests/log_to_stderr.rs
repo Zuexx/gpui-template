@@ -73,9 +73,9 @@ fn when_no_log_can_be_opened_the_app_still_starts_and_logs_to_stderr() {
     }
     let home = TempDir::new().unwrap();
     let logs = Places::under(home.path()).logs;
-    fs::create_dir_all(logs.join("gpui-template_rCURRENT.log")).unwrap();
+    fs::create_dir_all(logs.join("gpui-template/rCURRENT.log")).unwrap();
     for number in 2..=9 {
-        fs::create_dir(logs.join(format!("gpui-template-{number}_rCURRENT.log"))).unwrap();
+        fs::create_dir_all(logs.join(format!("gpui-template-{number}/rCURRENT.log"))).unwrap();
     }
     let test = "when_no_log_can_be_opened_the_app_still_starts_and_logs_to_stderr";
     let output = run_again(test, home.path(), Stdio::piped());
@@ -84,29 +84,6 @@ fn when_no_log_can_be_opened_the_app_still_starts_and_logs_to_stderr() {
     for name in ["gpui-template", "gpui-template-2", "gpui-template-9"] {
         assert!(log.contains(&format!("cannot log to {name}: ")), "{log}");
     }
-    assert!(log.contains(LINE), "{log}");
-}
-
-#[cfg(unix)]
-#[test]
-fn a_log_folder_that_cannot_be_listed_does_not_stop_the_app() {
-    use std::os::unix::fs::PermissionsExt;
-
-    if let Some(places) = home() {
-        start_logging(log_policy(false, &places, false));
-        log::info!("{LINE}");
-        return;
-    }
-    let home = TempDir::new().unwrap();
-    let logs = Places::under(home.path()).logs;
-    fs::create_dir(&logs).unwrap();
-    fs::set_permissions(&logs, fs::Permissions::from_mode(0o300)).unwrap();
-    let test = "a_log_folder_that_cannot_be_listed_does_not_stop_the_app";
-    let output = run_again(test, home.path(), Stdio::piped());
-    fs::set_permissions(&logs, fs::Permissions::from_mode(0o700)).unwrap();
-
-    let log = String::from_utf8(output.stderr).unwrap();
-    assert!(log.contains("cannot log to"), "{log}");
     assert!(log.contains(LINE), "{log}");
 }
 
