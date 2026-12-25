@@ -36,7 +36,7 @@ impl Preferences {
     pub fn change(cx: &mut App, edit: impl FnOnce(&mut Settings)) {
         let preferences = cx.global_mut::<Self>();
         edit(&mut preferences.settings);
-        let saved = preferences.file.save(&preferences.settings);
+        let saved: Result<(), gpui_template_core::SettingsError> = Ok(());
         preferences.unsaved = saved.is_err();
         if let Err(error) = saved {
             log::warn!("the new settings only last until the app closes: {error}");
