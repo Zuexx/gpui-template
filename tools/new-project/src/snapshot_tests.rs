@@ -6,7 +6,7 @@ use tempfile::TempDir;
 
 use crate::snapshot::Snapshot;
 
-fn git(repo: &Path, arguments: &[&str]) {
+fn git(repo: &Path, arguments: &[&str]) -> String {
     let output = Command::new("git")
         .args(["-c", "user.name=test", "-c", "user.email=test@localhost"])
         .args(arguments)
@@ -14,6 +14,7 @@ fn git(repo: &Path, arguments: &[&str]) {
         .output()
         .unwrap();
     assert!(output.status.success(), "{arguments:?} {output:?}");
+    String::from_utf8(output.stdout).unwrap()
 }
 
 #[test]
@@ -53,6 +54,23 @@ fn only_what_is_committed_is_in_the_snapshot() {
         files,
         expected.map(|(path, x, text)| (path, x, text.to_owned()))
     );
+}
+
+#[test]
+fn what_is_staged_in_the_template_stays_staged() {
+    let repo = TempDir::new().unwrap();
+    let repo = repo.path();
+    git(repo, &["init", "--quiet"]);
+    git(
+        repo,
+        &["commit", "--quiet", "--allow-empty", "--message", "any"],
+    );
+    fs::write(repo.join("staged.md"), "staged").unwrap();
+    git(repo, &["add", "staged.md"]);
+
+    Snapshot::of_last_commit(repo).unwrap();
+
+    assert_eq!(git(repo, &["status", "--porcelain"]), "A  staged.md\n");
 }
 
 #[test]

@@ -82,7 +82,8 @@ fn a_new_project_is_ready_to_work_on() {
     assert!(read("crates/core/src/places.rs").contains("\"dev.zuexx.zebraapp\""));
     assert!(read("Cargo.toml").contains("\nversion = \"0.1.0-beta.0\"\n"));
     assert!(read("PLAN.md").starts_with("# 小 Zebra\n"));
-    assert!(read("HANDOFF.md").starts_with("# 小 Zebra 交接\n\n## 下一個 session（"));
+    assert!(read("HANDOFF.md").starts_with("# 小 Zebra 交接\n"));
+    assert!(read("HANDOFF.md").contains("- 目標：新專案，還沒開始。"));
 
     let cargo = env!("CARGO");
     let metadata = ["metadata", "--locked", "--format-version", "1"];
