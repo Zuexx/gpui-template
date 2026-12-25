@@ -134,10 +134,6 @@ impl<'a> Screen<'a> {
         self.look(|window, _| window.find(id).label().map(str::to_owned))
     }
 
-    pub fn placeholder(&mut self, id: &'static str) -> Option<String> {
-        self.look(|window, _| window.find(id).placeholder().map(str::to_owned))
-    }
-
     pub fn shows(&mut self, id: &'static str) -> bool {
         self.look(|window, _| window.try_find(id).is_some())
     }
@@ -171,16 +167,12 @@ impl<'a> Screen<'a> {
         });
     }
 
-    pub fn link_label(&mut self, link: &str) -> Option<String> {
-        self.look(|window, _| sidebar_link(window, link).label().map(str::to_owned))
-    }
-
     pub fn is_current_page(&mut self, link: &str) -> bool {
         self.look(|window, _| sidebar_link(window, link).selected() == Some(true))
     }
 }
 
-const SIDEBAR_ITEM: &str = "sidebar-item";
+pub const SIDEBAR_ITEM: &str = "sidebar-item";
 
 fn sidebar_link(window: &Window, link: &str) -> ElementSnapshot {
     window

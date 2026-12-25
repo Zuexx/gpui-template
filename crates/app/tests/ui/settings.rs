@@ -31,28 +31,6 @@ fn the_sidebar_switches_pages(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn english_reaches_every_text_on_screen(cx: &mut TestAppContext) {
-    let home = Home::new();
-    let mut screen = Screen::open(&home, cx);
-    assert_eq!(screen.placeholder("name").as_deref(), Some("輸入名字"));
-
-    screen.go_to("nav-settings");
-    screen.click("language-en");
-    assert_eq!(screen.link_label("nav-greet").as_deref(), Some("Greet"));
-    assert_eq!(
-        screen.link_label("nav-settings").as_deref(),
-        Some("Settings")
-    );
-    assert_eq!(screen.label("appearance-dark").as_deref(), Some("Dark"));
-    assert!(screen.is_chosen("language-en"));
-    assert!(!screen.is_chosen("language-system"));
-
-    screen.go_to("nav-greet");
-    assert_eq!(screen.label("greet").as_deref(), Some("Greet"));
-    assert_eq!(screen.placeholder("name").as_deref(), Some("Enter a name"));
-}
-
-#[gpui_kit::test]
 fn a_greeting_already_on_screen_changes_language(cx: &mut TestAppContext) {
     let home = Home::new();
     let mut screen = Screen::open(&home, cx);

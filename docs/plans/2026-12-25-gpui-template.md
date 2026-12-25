@@ -71,7 +71,7 @@ trf!("你好，{}！", "Hello, {}!", name)        // Text
 
 選 **B**。「必要檢查偶發失敗」是規格的反目標。巨集寫法 `tr!("中文", "English")` 和規格一樣，少一種語言就編譯不過。實測：巨集、切換語言後側邊欄跟著換都可行。
 
-gpui-kit 自己的語言（`gpui_kit::component::set_locale`）是整個 process 共用的（讀碼）。所以驗它的測試放在自己的測試執行檔 `crates/app/tests/kit_locale.rs`，其他 UI 測試不檢查 gpui-kit 的內建字串。
+gpui-kit 自己的語言（`gpui_kit::component::set_locale`）是整個 process 共用的（讀碼）。所以驗它的測試放在自己的測試執行檔 `crates/app/tests/language.rs`，而且那裡只能有一個測試（同一個執行檔的測試會平行跑），其他 UI 測試不檢查 gpui-kit 的內建字串。
 
 ### 設定：一個入口改，其他地方只能讀
 ```rust
@@ -199,7 +199,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 | 6 | `crates/app`：字型、`theme.json`、`Preferences`、`main.rs` | `theme.json` 讀得進來、兩種模式都有；切到深色再切回淺色，主色還是我們的；字型家族是 `Noto Sans TC` |
 | 7 | `Shell`（標題列、側邊欄）、`GreetPage` | 下面「UI 測試」 |
 | 8 | `SettingsPage` | 下面「UI 測試」 |
-| 9 | gpui-kit 的語言 | `tests/kit_locale.rs`：點 English 後 `gpui_kit::component::locale()` 是 `en`，點中文後是 `zh-TW` |
+| 9 | gpui-kit 的語言 | `tests/language.rs`：點 English 後 `gpui_kit::component::locale()` 是 `en`，點中文後是 `zh-TW`；兩種語言走過每一頁，除了「English」「中文」和輸入的名字，沒有一句一樣 |
 
 字型：`notofonts/noto-cjk` commit `165c01b46ea533872e002e0785ff17e44f6d97d8` 的 `Sans/SubsetOTF/TC/NotoSansTC-Medium.otf`、`NotoSansTC-Bold.otf`，和 `Sans/LICENSE`，放 `crates/app/fonts/`。SHA-256：
 - Medium `bf206dca0975779bac71cb49a037a364156ca98a0c431b1b7d6b29fb8952ac7e`
