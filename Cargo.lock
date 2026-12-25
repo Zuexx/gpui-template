@@ -1835,6 +1835,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "flexi_logger"
+version = "0.32.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9f16bd8e493545103b4a179ab70c982156be0da3247bac92cc0e3d2a4416b3ae"
+dependencies = [
+ "jiff 1.1.1",
+ "log",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "float-cmp"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2863,6 +2874,7 @@ dependencies = [
 name = "gpui-template"
 version = "0.1.0"
 dependencies = [
+ "flexi_logger",
  "gpui-kit",
  "gpui-template-core",
  "log",
