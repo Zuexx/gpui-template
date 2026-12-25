@@ -1,7 +1,10 @@
-pub mod files;
+mod command;
+mod create;
+mod files;
 mod names;
-pub mod snapshot;
+mod snapshot;
 
+pub use create::create;
 pub use names::Names;
 
 #[cfg(test)]

@@ -2,8 +2,10 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use anyhow::{Context as _, Result, ensure};
+use anyhow::{Context as _, Result};
 use tempfile::TempDir;
+
+use crate::command::output;
 
 pub struct File {
     pub path: String,
@@ -56,18 +58,11 @@ fn file(entry: &str) -> Result<File> {
 }
 
 fn git(repo: &Path, index: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
-    let output = Command::new("git")
-        .args(["-c", "core.autocrlf=false"])
-        .args(arguments)
-        .current_dir(repo)
-        .env("GIT_INDEX_FILE", index)
-        .output()
-        .context("跑不了 git")?;
-    ensure!(
-        output.status.success(),
-        "git {} 失敗：{}",
-        arguments.join(" "),
-        String::from_utf8_lossy(&output.stderr).trim_end()
-    );
-    Ok(output.stdout)
+    output(
+        Command::new("git")
+            .args(["-c", "core.autocrlf=false"])
+            .args(arguments)
+            .current_dir(repo)
+            .env("GIT_INDEX_FILE", index),
+    )
 }
