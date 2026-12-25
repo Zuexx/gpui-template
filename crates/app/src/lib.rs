@@ -4,6 +4,7 @@ compile_error!("the driver must never be in a release build");
 mod fonts;
 mod greet_page;
 mod page;
+pub mod planted;
 mod preferences;
 mod settings_page;
 mod shell;
