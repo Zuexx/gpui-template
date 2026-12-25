@@ -20,6 +20,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
@@ -28,23 +29,57 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
 
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo xtask e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.os }}
+          path: e2e/out/
+      - name: 視窗跑到使用者的桌面上或搶走前景，執行器看得到
+        run: cargo test -p e2e --locked -- --ignored
+      - name: release 版帶著 driver 要編譯不過
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if cargo check -p gpui-template --release --features driver --locked 2> refused.txt; then
+            echo "release 版帶著 driver 也編得過"
+            exit 1
+          fi
+          cat refused.txt
+          grep -F 'the driver must never be in a release build' refused.txt
+
   macos:
-    needs: test
+    needs: [test, e2e]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       actions: read
     steps:
-      - name: macOS 測試通過，或排不到 runner（一步都沒跑）
+      - name: macOS 的 test、e2e 都通過，或排不到 runner（一步都沒跑）
         env:
           GH_TOKEN: ${{ github.token }}
           JOBS_URL: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?filter=latest&per_page=100
         run: |
-          read -r conclusion steps < <(gh api "$JOBS_URL" -q '.jobs[]|select(.name=="test (macos-26-intel)")|"\(.conclusion) \(.steps|length)"')
-          echo "test (macos-26-intel)：${conclusion}，跑了 ${steps} 步"
-          if [ "$conclusion" = success ]; then exit 0; fi
-          if [ "$conclusion" = cancelled ] && [ "$steps" = 0 ]; then
-            echo "::warning title=沒在 Mac 上測::GitHub 的 macOS runner 排不到，test (macos-26-intel) 一步都沒跑就被取消。這次只有 Windows 的測試結果。"
-            exit 0
-          fi
-          exit 1
+          failed=0
+          for job in "test (macos-26-intel)" "e2e (macos-26-intel)"; do
+            read -r conclusion steps < <(gh api "$JOBS_URL" -q ".jobs[]|select(.name==\"$job\")|\"\(.conclusion) \(.steps|length)\"")
+            echo "$job：${conclusion}，跑了 ${steps} 步"
+            case "$conclusion:$steps" in
+              success:*) ;;
+              cancelled:0) echo "::warning title=沒在 Mac 上測::GitHub 的 macOS runner 排不到，$job 一步都沒跑就被取消。這次只有 Windows 的結果。" ;;
+              *) failed=1 ;;
+            esac
+          done
+          exit $failed

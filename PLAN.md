@@ -5,7 +5,8 @@
 ## 開發規則
 共用的流程與規則（grill-me → pstack、TDD、worktree、PR、實測、不寫註解）見 Home（`../`）的 `docs/workflow.md` 和 `docs/coding-standards.md`。skills 在 Home 的 `.claude/skills/`，session 從 Home 開。這裡只寫本專案專屬的：
 - 測試：`cargo test --workspace --locked`。UI 測試不開視窗。
-- 不在 user 的桌面直接 `cargo run`，會跳出視窗、搶走焦點。
+- 實測：`cargo xtask e2e [流程]`，截圖在 `e2e/out/<流程>/`，要親眼看過。macOS 的視窗會出現在畫面上，所以 Mac 只在 CI 跑，看 artifact `e2e-macos-26-intel`。
+- 不在 user 的桌面直接 `cargo run`，會跳出視窗、搶走焦點。要看畫面就加流程截圖。
 - GPUI 和 gpui-kit 的寫法對照 `~/.cargo/registry/src/` 裡鎖定版本的原始碼，不看 main 分支，也不憑記憶。
 - 測試檔不能 `use gpui_kit::*`：會蓋掉 Rust 的 `#[test]`，編譯器只說 `recursion limit reached`。
 - 範本自己的維護方式見 `TEMPLATE.md`。
@@ -19,13 +20,13 @@
 ## 目前進度
 - 2026-12-25 建 repo，規格和計畫從 Home 搬進來。
 - 2026-12-25 骨架：`core`、示範頁（小樣 B）、中英切換、設定檔、不開視窗的 UI 測試、CI 的 `test`。
+- 2026-12-25 e2e：執行器（Windows 開在隱形桌面）、四個流程、`cargo xtask e2e`、CI 的 `e2e`。GitHub 的 Windows、macOS 都開得了視窗、截得出圖。
 
 ## 下一階段
 照計畫的順序，一項一個 PR：
-1. e2e（`feat/e2e`）。第一步先確認 GitHub 的 Windows、Mac 能不能開視窗截圖
-2. 檢查（`feat/checks`）
-3. log 和 panic（`feat/logging`）
-4. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
+1. 檢查（`feat/checks`）
+2. log 和 panic（`feat/logging`）
+3. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
 
 ## 手動驗收（等 user，累積到最後一次做）
 - app 開著、外觀選「跟系統」時，切一次系統的淺色／深色，看 app 有沒有跟著變。視窗回報外觀之後的接線有測試，沒測到的是作業系統真的送出切換事件。

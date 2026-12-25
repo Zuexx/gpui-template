@@ -12,10 +12,11 @@
 | --- | --- |
 | `cargo run -p gpui-template` | 開 app |
 | `cargo test --workspace --locked` | 全部測試，含不開視窗的 UI 測試 |
+| `cargo xtask e2e [流程]` | 開真的 app 跑 `e2e/flows/`，截圖在 `e2e/out/<流程>/`。Windows 開在看不見的桌面，不會打斷你；macOS 只在 CI 跑 |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | clippy，警告就算失敗 |
 | `cargo fmt --all --check` | 格式 |
 
-推到 main 或開 PR 時，`.github/workflows/test.yml` 在 Windows 和 macOS 跑後三個。
+推到 main 或開 PR 時，`.github/workflows/test.yml` 在 Windows 和 macOS 跑格式、clippy、測試和 e2e。截圖在那次 run 的 artifact `e2e-<平台>`。
 
 ## 資料夾結構
 
@@ -30,6 +31,11 @@ crates/app/
   src/theme.json     和 gpui-kit 預設不同的顏色和字型，其他地方不寫顏色
   fonts/             內嵌的 Noto Sans TC（SIL OFL 1.1）
   tests/ui/          UI 測試
+e2e/
+  flows/             e2e 流程，一個檔案一個
+  src/               執行器：開 app、等待、截圖、確認沒打斷使用者。driver 的指令只出現在這裡
+  fake-app/          測試執行器用的假 app
+xtask/               cargo xtask 的指令
 design/              介面小樣
 docs/specs, plans    規格與計畫
 ```
@@ -42,3 +48,6 @@ docs/specs, plans    規格與計畫
 
 ## 加一頁
 在 `crates/app/src/` 加畫面，再到 `shell.rs` 的 `Page` 加一項、`sidebar` 加一個連結。側邊欄連結的 id 同時是無障礙 id，UI 測試用 `screen.go_to("nav-…")` 找它。
+
+## 加一個 e2e 流程
+在 `e2e/flows/` 加一個檔案，再列進 `e2e/flows/main.rs` 的 `FLOWS`。流程從中文、淺色和空的設定資料夾開始，至少要截一張圖。用畫面上的文字找東西：`button("打招呼")`、`nav("設定")`、`choice("深色").chosen()`；直接寫 `"你好，小明！"` 是不管角色。要被找到的文字在 app 裡用 `Label`。等待都由執行器做，流程不用 sleep。複製貼上寫在 UI 測試，因為隱形桌面和你共用剪貼簿。

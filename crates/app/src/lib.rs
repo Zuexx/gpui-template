@@ -1,3 +1,6 @@
+#[cfg(all(feature = "driver", not(debug_assertions)))]
+compile_error!("the driver must never be in a release build");
+
 mod fonts;
 mod greet_page;
 mod page;

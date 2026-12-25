@@ -264,7 +264,7 @@ pub struct Find { role: Option<Role>, text: String, state: Option<State> }  // &
 - `CreateDesktopW`（每次執行一個名稱）→ `CreateProcessW`，`STARTUPINFOW.lpDesktop` 指到它。標準函式庫的 `Command` 不能指定桌面，所以要自己呼叫。
 - stdin、stdout 用 `std::io::pipe`，只把子程序那端設成可繼承。stderr 導到 `app.log`。
 - app 放進 Job Object，設 `KILL_ON_JOB_CLOSE`：執行器中途死掉時，看不見的 app 不會留在 user 的電腦上。
-- 監看執行緒整段時間每 5 ms 檢查一次（用 `recv_timeout` 等停止訊號，不用 sleep）：`EnumDesktopWindows(None, …)` 有 app 的可見視窗，或 `GetForegroundWindow` 屬於 app，流程就失敗。
+- 監看執行緒整段時間大約每 16 ms 檢查一次（Windows 計時器的精度，要求 5 ms 也一樣）（用 `recv_timeout` 等停止訊號，不用 sleep）：`EnumDesktopWindows(None, …)` 有 app 的可見視窗，或 `GetForegroundWindow` 屬於 app，流程就失敗。
 - `unsafe` 集中在這個檔案，每塊寫 `// SAFETY:`。
 
 ### 執行器

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/core"]
+members = ["crates/app", "crates/core", "e2e", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,6 +11,7 @@ publish = false
 [workspace.lints]
 
 [workspace.dependencies]
+anyhow = "1"
 dirs = "6"
 gpui-kit = "=1.1.0"
 gpui-template-core = { path = "crates/core" }
