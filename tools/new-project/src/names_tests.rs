@@ -56,3 +56,24 @@ fn the_display_name_must_fit_in_rust_and_json_strings_unescaped() {
         );
     }
 }
+
+#[test]
+fn every_name_of_the_template_is_replaced() {
+    let names = Names::new("demo-app", "Demo App", Some("com.example.demo")).unwrap();
+    let renamed = names.rename(
+        "dev.zuexx.gpuitemplate/logs gpui_template_core::tr gpui_template.pdb \
+         GPUI Template Light gpui-template-core gpui-template-2",
+    );
+    assert_eq!(
+        renamed,
+        "com.example.demo/logs demo_app_core::tr demo_app.pdb \
+         Demo App Light demo-app-core demo-app-2"
+    );
+}
+
+#[test]
+fn the_names_of_gpui_and_gpui_kit_stay() {
+    let names = Names::new("demo-app", "Demo App", None).unwrap();
+    let text = "gpui-kit gpui_kit::open_window gpui::App gpui_component GPUI 0.3.0 zuexx 你好";
+    assert_eq!(names.rename(text), text);
+}
