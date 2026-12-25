@@ -14,6 +14,8 @@ use windows::Win32::System::JobObjects::{
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
     SetInformationJobObject,
 };
+#[cfg(test)]
+use windows::Win32::System::StationsAndDesktops::SetThreadDesktop;
 use windows::Win32::System::StationsAndDesktops::{
     CloseDesktop, CreateDesktopW, DESKTOP_CONTROL_FLAGS, EnumDesktopWindows, HDESK,
 };
@@ -116,6 +118,14 @@ impl Stage {
             _job: job,
         };
         Ok((process, to_app, from_app))
+    }
+}
+
+#[cfg(test)]
+impl Stage {
+    pub fn enter(&self) -> Result<()> {
+        // SAFETY: the desktop is open, and the calling thread has no windows yet.
+        unsafe { SetThreadDesktop(self.desktop) }.context("cannot enter the hidden desktop")
     }
 }
 

@@ -4,9 +4,21 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+default-run = "e2e"
+
+[[bin]]
+name = "fake-app"
+path = "fake-app/main.rs"
+
+[[bin]]
+name = "e2e"
+path = "flows/main.rs"
 
 [dependencies]
 anyhow.workspace = true
+gpui-template-core.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
