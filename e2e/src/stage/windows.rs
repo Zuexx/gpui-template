@@ -4,6 +4,7 @@ use std::io::{PipeReader, PipeWriter};
 use std::os::windows::ffi::OsStrExt as _;
 use std::os::windows::io::{AsRawHandle, FromRawHandle as _, OwnedHandle};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Mutex, PoisonError};
 
 use anyhow::{Context as _, Result};
 use windows::Win32::Foundation::{
@@ -32,6 +33,7 @@ use windows::core::{BOOL, HSTRING, PCWSTR, PWSTR};
 use super::{Disturbance, Launch};
 
 static STAGES: AtomicU32 = AtomicU32::new(0);
+static INHERITABLE_HANDLES_ARE_OPEN: Mutex<()> = Mutex::new(());
 
 pub struct Stage {
     desktop: HDESK,
@@ -67,6 +69,16 @@ impl Stage {
     }
 
     pub fn launch(&self, launch: Launch) -> Result<(Process, PipeWriter, PipeReader)> {
+        let _until_they_are_closed = INHERITABLE_HANDLES_ARE_OPEN
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        self.launch_with_inheritable_handles(launch)
+    }
+
+    fn launch_with_inheritable_handles(
+        &self,
+        launch: Launch,
+    ) -> Result<(Process, PipeWriter, PipeReader)> {
         let (app_in, to_app) = std::io::pipe()?;
         let (from_app, app_out) = std::io::pipe()?;
         let startup = STARTUPINFOW {

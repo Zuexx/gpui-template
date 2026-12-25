@@ -1,5 +1,7 @@
 use std::fs;
 use std::path::Path;
+use std::sync::{Barrier, Mutex};
+use std::thread;
 
 use anyhow::{Result, bail};
 use e2e::{App, Flow};
@@ -62,4 +64,37 @@ fn files_of_the_previous_run_are_gone() {
     fs::write(out.path().join("failed.png"), "old").unwrap();
     play(&out, |app| app.screenshot("any")).unwrap();
     assert!(!out.path().join("failed.png").exists());
+}
+
+#[test]
+fn an_app_can_close_while_others_opened_at_the_same_time_stay_open() {
+    const EACH: usize = 8;
+    static TOGETHER: Barrier = Barrier::new(2 * EACH);
+    static STAY_OPEN: Mutex<()> = Mutex::new(());
+
+    let open = |run| {
+        thread::spawn(move || {
+            let out = TempDir::new().unwrap();
+            TOGETHER.wait();
+            play(&out, run).map_err(|error| format!("{error:#}"))
+        })
+    };
+    let hold = STAY_OPEN.lock().unwrap();
+    let staying: Vec<_> = (0..EACH)
+        .map(|_| {
+            open(|app| {
+                app.screenshot("open")?;
+                drop(STAY_OPEN.lock().unwrap());
+                Ok(())
+            })
+        })
+        .collect();
+    let closing: Vec<_> = (0..EACH)
+        .map(|_| open(|app| app.screenshot("open")))
+        .collect();
+    let closed: Vec<_> = closing.into_iter().map(|t| t.join().unwrap()).collect();
+    drop(hold);
+    let stayed: Vec<_> = staying.into_iter().map(|t| t.join().unwrap()).collect();
+    assert_eq!(closed, vec![Ok(()); EACH]);
+    assert_eq!(stayed, vec![Ok(()); EACH]);
 }
