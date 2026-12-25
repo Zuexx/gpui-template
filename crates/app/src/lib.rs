@@ -1,8 +1,13 @@
 mod fonts;
+mod greet_page;
+mod page;
 mod preferences;
+mod settings_page;
+mod shell;
 mod theme;
 
 pub use preferences::{Preferences, Speaks};
+pub use shell::Shell;
 
 use gpui_kit::App;
 use gpui_template_core::SettingsFile;
