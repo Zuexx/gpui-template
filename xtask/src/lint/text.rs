@@ -50,13 +50,8 @@ fn is_translation(before: &[Token]) -> bool {
 }
 
 fn is_app_name(before: &[Token]) -> bool {
-    matches!(before, [.., constant, name, colon, and, text, equals]
-        if constant.is_ident("const")
-            && name.is_ident("APP_NAME")
-            && colon.kind == TokenKind::Colon
-            && and.kind == TokenKind::And
-            && text.is_ident("str")
-            && equals.kind == TokenKind::Eq)
+    matches!(before, [.., constant, name, _colon, _and, _str, _equals]
+        if constant.is_ident("const") && name.is_ident("APP_NAME"))
 }
 
 fn is_text(token: &Token) -> bool {
