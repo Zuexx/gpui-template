@@ -1,5 +1,6 @@
 mod comments;
 mod source;
+mod text;
 
 use std::fmt;
 use std::fs;
@@ -17,6 +18,7 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 pub enum Rule {
     Comment,
     ExternalWithoutUrl,
+    UntranslatedText,
 }
 
 impl Rule {
@@ -27,6 +29,9 @@ impl Rule {
             }
             Self::ExternalWithoutUrl => {
                 "EXTERNAL 註解要寫成 // EXTERNAL(<issue 網址>): 說明，附上第三方 bug 的連結。沒有連結就不是第三方繞道：改名稱或寫成測試。"
+            }
+            Self::UntranslatedText => {
+                "只有中文，切換成英文時不會變。寫成 tr!(\"中文\", \"English\") 或 trf!(…)，畫面再 .to(cx.lang())。log 用英文寫。測試用的字串搬到 foo_tests.rs，再用 #[cfg(test)] mod foo_tests; 引入。"
             }
         }
     }
@@ -80,6 +85,9 @@ pub fn violations_in(root: &Path) -> Result<Vec<Violation>> {
 pub fn violations_of(file: &str, text: &str) -> Vec<Violation> {
     let source = Source::new(text);
     let mut found = comments::check(&source);
+    if text::is_shown_to_the_user(file) {
+        found.extend(text::check(&source));
+    }
     found.sort_by_key(|(offset, _)| *offset);
     found
         .into_iter()

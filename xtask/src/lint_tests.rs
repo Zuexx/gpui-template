@@ -160,3 +160,63 @@ fn a_folder_without_git_is_an_error_and_not_a_pass() {
     let folder = TempDir::new().unwrap();
     assert!(violations_in(folder.path()).is_err());
 }
+
+const SCREEN: &str = "crates/app/src/any_page.rs";
+
+#[test]
+fn chinese_text_outside_the_translation_macros_is_found_where_it_starts() {
+    let text = "fn f() {\n    a(\"設定\");\n    b(r#\"說\"好\"\"#, format!(\"{}，\", 1));\n}";
+    assert_eq!(places(SCREEN, text), [(2, 7), (3, 7), (3, 26)]);
+    assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText; 3]);
+    for text in ["\"（\"", "\"ㄅ\"", "\"。\"", "\"！\"", "\"𠮷\"", "c\"中\""] {
+        assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
+    }
+}
+
+#[test]
+fn both_languages_of_the_translation_macros_are_allowed() {
+    for text in [
+        r#"tr!("設定", "Settings")"#,
+        r#"gpui_template_core::tr!["中文", "中文",]"#,
+        r#"trf!("你好，{}！", "Hello, {}!", name)"#,
+        r#"page(f(a, b), tr!("設定", "Settings"), cx)"#,
+        r#"let 名字 = "plain — “text”…";"#,
+    ] {
+        assert_eq!(rules(SCREEN, text), [], "{text}");
+    }
+}
+
+#[test]
+fn what_goes_into_a_translation_must_be_translated_too() {
+    for text in [
+        r#"trf!("你好，{}！", "Hello, {}!", "小明")"#,
+        r#"trf!("{}", "{}", name("小明", 1))"#,
+        r#"trf!("{}", "{}", tr!("好", "Good"), "小明")"#,
+        r#"tr!(f("小明"), "Ming")"#,
+        r#"tr("設定", "Settings")"#,
+        r#"other!("設定", "Settings")"#,
+    ] {
+        assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
+    }
+}
+
+#[test]
+fn only_what_the_user_sees_must_be_translated() {
+    let text = "a(\"設定\");";
+    for file in [
+        "crates/app/src/any_page.rs",
+        "crates/core/src/deep/er.rs",
+        "crates/app/src/tests.rs",
+    ] {
+        assert_eq!(rules(file, text), [Rule::UntranslatedText], "{file}");
+    }
+    for file in [
+        "crates/app/src/any_page_tests.rs",
+        "crates/app/tests/ui/greet.rs",
+        "crates/app/examples/any.rs",
+        "e2e/flows/greet.rs",
+        "xtask/src/lint.rs",
+    ] {
+        assert_eq!(rules(file, text), [], "{file}");
+    }
+}

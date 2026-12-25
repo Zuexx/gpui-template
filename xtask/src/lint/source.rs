@@ -19,14 +19,14 @@ impl Token<'_> {
             && self.text.trim_start_matches("r#") == name
     }
 
-    fn opens(&self) -> bool {
+    pub fn opens(&self) -> bool {
         matches!(
             self.kind,
             TokenKind::OpenParen | TokenKind::OpenBracket | TokenKind::OpenBrace
         )
     }
 
-    fn closes(&self) -> bool {
+    pub fn closes(&self) -> bool {
         matches!(
             self.kind,
             TokenKind::CloseParen | TokenKind::CloseBracket | TokenKind::CloseBrace
