@@ -2,7 +2,6 @@ use std::io::{PipeReader, PipeWriter};
 use std::process::{Child, Command};
 
 use anyhow::{Context as _, Result};
-use objc2_app_kit::NSWorkspace;
 
 use super::{Disturbance, Launch};
 
@@ -54,7 +53,19 @@ impl Drop for Process {
 }
 
 pub fn disturbance(pid: u32) -> Option<Disturbance> {
-    let front = NSWorkspace::sharedWorkspace().frontmostApplication()?;
-    let is_ours = u32::try_from(front.processIdentifier()) == Ok(pid);
-    is_ours.then_some(Disturbance::Foreground)
+    (front_process() == Some(pid)).then_some(Disturbance::Foreground)
+}
+
+fn front_process() -> Option<u32> {
+    let app = lsappinfo(&["front"])?;
+    let info = lsappinfo(&["info", "-only", "pid", app.trim()])?;
+    info.trim().strip_prefix("\"pid\"=")?.parse().ok()
+}
+
+fn lsappinfo(arguments: &[&str]) -> Option<String> {
+    let output = Command::new("/usr/bin/lsappinfo")
+        .args(arguments)
+        .output()
+        .ok()?;
+    String::from_utf8(output.stdout).ok()
 }
