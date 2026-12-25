@@ -67,6 +67,10 @@ impl Render for GreetPage {
     }
 }
 
+// 名字的提示
+#[allow(dead_code)]
+const PLANTED: &str = "沒有翻譯";
+
 fn name_hint() -> Text {
     tr!("輸入名字", "Enter a name")
 }
