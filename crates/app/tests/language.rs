@@ -1,3 +1,5 @@
+#![cfg(test)]
+
 use std::collections::BTreeSet;
 
 use gpui_kit::TestAppContext;
@@ -7,8 +9,6 @@ use gpui_kit::test::{TestQueryExt as _, TestWindowExt as _};
 
 use crate::harness::{Home, SIDEBAR_ITEM, Screen};
 
-#[path = "ui/harness.rs"]
-#[expect(dead_code, reason = "the ui tests use the rest")]
 mod harness;
 
 const NAME: &str = "Ming";

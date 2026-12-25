@@ -20,14 +20,12 @@ jobs:
       matrix:
         os: [windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      - run: cargo xtask check
 
   e2e:
     strategy:
@@ -58,6 +56,15 @@ jobs:
           fi
           cat refused.txt
           grep -F 'the driver must never be in a release build' refused.txt
+
+  deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses bans sources
 
   macos:
     needs: [test, e2e]

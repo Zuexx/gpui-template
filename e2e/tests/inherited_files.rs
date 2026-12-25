@@ -1,3 +1,4 @@
+#![cfg(test)]
 #![cfg(target_os = "macos")]
 
 use std::fs;

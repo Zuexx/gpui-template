@@ -1,0 +1,49 @@
+name: 依賴漏洞
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  push:
+    branches: [main]
+    paths: [Cargo.lock]
+  pull_request:
+    paths: [Cargo.lock]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories
+
+  report:
+    needs: advisories
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: 依賴漏洞：advisories
+    steps:
+      - name: 開或更新 issue
+        shell: bash
+        run: |
+          gh label create dependency-audit --color B60205 --description "依賴漏洞排程找到的問題" || true
+          existing=$(gh issue list --label dependency-audit --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "又失敗了：$RUN_URL"
+          else
+            gh issue create --label dependency-audit --title "$TITLE" --body "\`advisories\` 失敗：$RUN_URL"
+          fi
