@@ -51,7 +51,6 @@ fn a_comment_after_a_tricky_token_is_still_found() {
         r"let e = '\u{1F600}'; let f = '😀'; // yes",
         "'outer: loop { break 'outer; } // yes",
         "/* a /* b */ still a */ let x = 1;",
-        "#!/usr/bin/env run\nfn a() {} // yes",
     ] {
         assert_eq!(rules(ANY, text), [Rule::Comment], "{text}");
     }
@@ -195,6 +194,7 @@ fn what_goes_into_a_translation_must_be_translated_too() {
         r#"tr!(f("小明"), "Ming")"#,
         r#"tr("設定", "Settings")"#,
         r#"other!("設定", "Settings")"#,
+        r#"let tr = ("設定", 1);"#,
     ] {
         assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
     }
@@ -248,6 +248,7 @@ fn what_only_looks_like_silencing_is_allowed() {
         "#[deny(dead_code)]\nfn f() {}",
         "#[should_panic(expected = \"allow(x)\")]\nfn f() {}",
         "#[serde(expect(x))]\nstruct S;",
+        "#[cfg_attr(windows, serde(skip, expect(x)))]\nstruct S;",
         "let s = \"#[allow(dead_code)]\";",
         "fn f() { #[cfg(windows)] allow(1); }",
     ] {

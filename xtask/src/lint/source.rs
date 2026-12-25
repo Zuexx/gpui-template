@@ -1,4 +1,4 @@
-use ra_ap_rustc_lexer::{FrontmatterAllowed, TokenKind, strip_shebang, tokenize};
+use ra_ap_rustc_lexer::{FrontmatterAllowed, TokenKind, tokenize};
 
 pub struct Token<'a> {
     pub kind: TokenKind,
@@ -42,10 +42,10 @@ pub struct Source<'a> {
 
 impl<'a> Source<'a> {
     pub fn new(text: &'a str) -> Self {
-        let mut offset = strip_shebang(text).unwrap_or(0);
+        let mut offset = 0;
         let mut comments = Vec::new();
         let mut code = Vec::new();
-        for token in tokenize(&text[offset..], FrontmatterAllowed::No) {
+        for token in tokenize(text, FrontmatterAllowed::No) {
             let end = offset + token.len as usize;
             let token = Token {
                 kind: token.kind,
@@ -97,7 +97,7 @@ impl<'a> Source<'a> {
 fn collect_metas<'s, 'a>(meta: &'s [Token<'a>], found: &mut Vec<&'s [Token<'a>]>) {
     match meta {
         [name, group @ ..] if name.is_ident("cfg_attr") => {
-            for attribute in arguments(inside(group)).into_iter().skip(1) {
+            for attribute in arguments(inside(group)) {
                 collect_metas(attribute, found);
             }
         }
