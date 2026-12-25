@@ -6,7 +6,8 @@ fn core_does_not_depend_on_gpui() {
     let core = env!("CARGO_PKG_NAME");
     let output = Command::new(env!("CARGO"))
         .args(["tree", "--package", core, "--edges", "normal,build,dev"])
-        .args(["--target", "all", "--prefix", "none", "--locked"])
+        .args(["--all-features", "--target", "all", "--prefix", "none"])
+        .arg("--locked")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
