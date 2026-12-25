@@ -11,9 +11,8 @@ use std::process::{Command, ExitCode};
 
 use anyhow::{Context as _, Result, ensure};
 
+use crate::cargo::ROOT;
 use source::Source;
-
-const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rule {
@@ -63,16 +62,19 @@ impl fmt::Display for Violation {
 }
 
 pub fn run() -> Result<ExitCode> {
+    Ok(if passes()? {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
+
+pub fn passes() -> Result<bool> {
     let violations = violations_in(Path::new(ROOT))?;
     for violation in &violations {
         eprintln!("{violation}");
     }
-    Ok(if violations.is_empty() {
-        ExitCode::SUCCESS
-    } else {
-        eprintln!("lint: {} problems", violations.len());
-        ExitCode::FAILURE
-    })
+    Ok(violations.is_empty())
 }
 
 pub fn violations_in(root: &Path) -> Result<Vec<Violation>> {

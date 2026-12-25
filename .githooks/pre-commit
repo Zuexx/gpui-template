@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+unset $(git rev-parse --local-env-vars)
+cargo xtask check
