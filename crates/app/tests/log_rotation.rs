@@ -14,7 +14,6 @@ fn a_release_keeps_the_newest_log_and_two_full_ones() {
     let places = Places::under(home.path());
     start_logging(log_policy(false, &places, false));
 
-    log::debug!("too much detail for a release");
     let long = "x".repeat(1000);
     let mut written = 0;
     let mut number = 0;
@@ -23,6 +22,7 @@ fn a_release_keeps_the_newest_log_and_two_full_ones() {
         number += 1;
         written += long.len();
     }
+    log::debug!("too much detail for a release");
     log::info!("the last line");
 
     let mut files: Vec<_> = fs::read_dir(&places.logs)
