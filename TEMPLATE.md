@@ -25,4 +25,4 @@ cargo run -p new-project -- <目標資料夾> --name "<顯示名稱>" [--id <ide
 - 升級 gpui-kit：手動開 PR，同一個 PR 更新 Rust 版本（需要時），並重抄 Home 的 `gpui-kit`、`gpui-kit-design-guides` 兩個 skill。
 
 ## 驗收紀錄
-（還沒有）
+- 2026-12-26（Windows，`3dc84a6`）：`cargo run -p new-project -- <暫存資料夾>/zebra-app --name "小鎮 Zebra"`，5.6 秒。新專案裡 `cargo xtask check` 全過（127 個測試通過、1 個略過），`cargo xtask e2e` 五個流程全過，看過打招呼（中文、淺色）和設定（英文、深色）的截圖，`cargo xtask deny` 過。找不到四個舊名稱，跑完 `git status` 乾淨。驗完刪掉。macOS 只有 CI 跑產生器的測試，沒有在新專案裡跑過 `check` 和 `e2e`。
