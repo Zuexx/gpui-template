@@ -1,4 +1,5 @@
 use std::io::{BufRead as _, BufReader, Write as _};
+use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -206,6 +207,23 @@ fn a_silent_app_and_a_closed_app_are_told_apart() {
     driver.quit().unwrap();
     let message = error(driver.wait_for(&Find::from("anything")));
     assert!(message.contains("the app closed"), "{message}");
+}
+
+#[test]
+fn a_late_answer_does_not_count_for_the_next_command() {
+    let impatient = Patience {
+        start: SOON,
+        ..PATIENT
+    };
+    let mut driver = fake(impatient, |line| {
+        let late = r#"{"ok":true}"#;
+        let refused = r#"{"ok":false,"error":"the disk is full"}"#;
+        (line != "key enter").then(|| format!("{late}\n{refused}"))
+    });
+    let message = error(driver.press("enter"));
+    assert!(message.contains("did not answer"), "{message}");
+    let message = error(driver.screenshot(Path::new("failed.png")));
+    assert!(message.contains("the disk is full"), "{message}");
 }
 
 #[test]

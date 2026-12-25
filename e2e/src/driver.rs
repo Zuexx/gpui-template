@@ -25,6 +25,7 @@ pub struct Driver {
     from_app: Receiver<String>,
     patience: Patience,
     answered: bool,
+    awaited_replies: usize,
 }
 
 impl Driver {
@@ -46,6 +47,7 @@ impl Driver {
             from_app: replies,
             patience,
             answered: false,
+            awaited_replies: 0,
         }
     }
 
@@ -147,13 +149,23 @@ impl Driver {
             self.patience.start
         };
         writeln!(self.to_app, "{line}").context("the app closed")?;
-        match self.from_app.recv_timeout(patience) {
-            Ok(reply) => {
-                self.answered = true;
-                parse_reply(&reply)
+        self.awaited_replies += 1;
+        let deadline = Instant::now() + patience;
+        loop {
+            let left = deadline.saturating_duration_since(Instant::now());
+            match self.from_app.recv_timeout(left) {
+                Ok(reply) => {
+                    self.answered = true;
+                    self.awaited_replies -= 1;
+                    if self.awaited_replies == 0 {
+                        return parse_reply(&reply);
+                    }
+                }
+                Err(RecvTimeoutError::Disconnected) => bail!("the app closed"),
+                Err(RecvTimeoutError::Timeout) => {
+                    bail!("the app did not answer within {patience:?}")
+                }
             }
-            Err(RecvTimeoutError::Disconnected) => bail!("the app closed"),
-            Err(RecvTimeoutError::Timeout) => bail!("the app did not answer within {patience:?}"),
         }
     }
 }
