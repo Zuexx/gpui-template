@@ -18,11 +18,15 @@
 
 ## 目前進度
 - 2026-12-25 建 repo，規格和計畫從 Home 搬進來。
+- 2026-12-25 骨架：`core`、示範頁（小樣 B）、中英切換、設定檔、不開視窗的 UI 測試、CI 的 `test`。
 
 ## 下一階段
 照計畫的順序，一項一個 PR：
-1. 骨架（`feat/skeleton`）
-2. e2e（`feat/e2e`）。第一步先確認 GitHub 的 Windows、Mac 能不能開視窗截圖
-3. 檢查（`feat/checks`）
-4. log 和 panic（`feat/logging`）
-5. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
+1. e2e（`feat/e2e`）。第一步先確認 GitHub 的 Windows、Mac 能不能開視窗截圖
+2. 檢查（`feat/checks`）
+3. log 和 panic（`feat/logging`）
+4. new-project（`feat/new-project`），加上 Home 的 pointer、Stop hook、文件
+
+## 手動驗收（等 user，累積到最後一次做）
+- app 開著、外觀選「跟系統」時，切一次系統的淺色／深色，看 app 有沒有跟著變。`observe_window_appearance` 的接線沒有自動測試。
+- Windows、Mac 各用注音打一次名字，看選字窗的位置和送出的字；選字到一半點別的地方，看組字有沒有結束（longbridge/gpui-kit#4181）。
