@@ -71,7 +71,7 @@ impl Stage {
         let (from_app, app_out) = std::io::pipe()?;
         let startup = STARTUPINFOW {
             cb: size_of::<STARTUPINFOW>() as u32,
-            lpDesktop: PWSTR(self.name.as_ptr().cast_mut().with_addr(0)),
+            lpDesktop: PWSTR(self.name.as_ptr().cast_mut()),
             dwFlags: STARTF_USESTDHANDLES,
             hStdInput: inheritable(&app_in)?,
             hStdOutput: inheritable(&app_out)?,
