@@ -114,6 +114,16 @@ fn a_failed_save_reports_it_and_leaves_no_other_file() {
 }
 
 #[test]
+fn a_save_that_cannot_finish_keeps_the_old_choices() {
+    let home = Home::new();
+    home.file().save(&CHOSEN).unwrap();
+    fs::create_dir(home.folder.path().join("settings.json.tmp")).unwrap();
+    let error = home.file().save(&Settings::default()).unwrap_err();
+    assert!(matches!(error, SettingsError::Write { .. }));
+    assert_eq!(home.file().load().settings, CHOSEN);
+}
+
+#[test]
 fn a_language_choice_only_asks_the_system_when_told_to() {
     assert_eq!(LanguageChoice::System.lang(Some("zh-TW")), Lang::Zh);
     assert_eq!(LanguageChoice::System.lang(Some("en-US")), Lang::En);
