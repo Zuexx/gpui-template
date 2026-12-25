@@ -26,6 +26,10 @@ fn main() {
 }
 
 fn places() -> Places {
+    #[cfg(feature = "driver")]
+    if let Some(home) = std::env::var_os("APP_E2E_HOME") {
+        return Places::under(home.as_ref());
+    }
     Places::system().unwrap_or_else(|| {
         log::warn!("no user folders on this system, settings go to the temporary folder");
         Places::under(&std::env::temp_dir().join(IDENTIFIER))
