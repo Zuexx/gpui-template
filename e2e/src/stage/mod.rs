@@ -8,21 +8,15 @@ use std::fmt;
 use std::fs::File;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::{Arc, OnceLock};
-use std::thread;
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use anyhow::{Result, bail, ensure};
 
 #[cfg(target_os = "macos")]
-pub use macos::{Process, Stage};
+pub use macos::{Process, Stage, disturbance};
 #[cfg(windows)]
-pub use windows::{Process, Stage};
-
-#[cfg(target_os = "macos")]
-use macos::disturbance;
-#[cfg(windows)]
-use windows::disturbance;
+pub use windows::{Process, Stage, disturbance};
 
 const WATCH_INTERVAL: Duration = Duration::from_millis(5);
 
@@ -58,31 +52,39 @@ pub fn allowed_here() -> Result<()> {
     Ok(())
 }
 
+pub type Look = fn(u32) -> Option<Disturbance>;
+
 pub struct Watch {
-    seen: Arc<OnceLock<Disturbance>>,
-    _stop: Sender<()>,
+    looking: Option<(Sender<()>, JoinHandle<Option<Disturbance>>)>,
 }
 
 impl Watch {
-    pub fn start(pid: u32) -> Self {
-        let seen = Arc::new(OnceLock::new());
+    pub fn start(pid: u32, look: Look) -> Self {
         let (stop, stopped) = mpsc::channel();
-        let shared = seen.clone();
-        thread::spawn(move || {
-            while stopped.recv_timeout(WATCH_INTERVAL) == Err(RecvTimeoutError::Timeout) {
-                if let Some(disturbance) = disturbance(pid) {
-                    shared.get_or_init(|| disturbance);
-                    return;
+        let looking = thread::spawn(move || {
+            loop {
+                let seen = look(pid);
+                if seen.is_some()
+                    || stopped.recv_timeout(WATCH_INTERVAL) != Err(RecvTimeoutError::Timeout)
+                {
+                    return seen;
                 }
             }
         });
-        Self { seen, _stop: stop }
+        Self {
+            looking: Some((stop, looking)),
+        }
     }
 
-    pub fn check(&self) -> Result<()> {
-        match self.seen.get() {
-            Some(disturbance) => bail!("{disturbance}"),
-            None => Ok(()),
+    pub fn end(&mut self) -> Result<()> {
+        let Some((stop, looking)) = self.looking.take() else {
+            return Ok(());
+        };
+        drop(stop);
+        match looking.join() {
+            Ok(None) => Ok(()),
+            Ok(Some(disturbance)) => bail!("{disturbance}"),
+            Err(_) => bail!("the check that the user is not disturbed crashed"),
         }
     }
 }

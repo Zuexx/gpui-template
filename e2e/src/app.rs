@@ -8,7 +8,7 @@ use tempfile::TempDir;
 
 use crate::driver::{Driver, Patience};
 use crate::find::{Element, Find};
-use crate::stage::{Launch, Process, Stage, Watch};
+use crate::stage::{Launch, Look, Process, Stage, Watch};
 
 const PATIENCE: Patience = Patience {
     start: Duration::from_secs(30),
@@ -50,6 +50,7 @@ struct Place {
     home: TempDir,
     out: PathBuf,
     stage: Stage,
+    look: Look,
 }
 
 struct Running {
@@ -59,12 +60,18 @@ struct Running {
 }
 
 impl App {
-    pub(crate) fn open(program: &Path, out: &Path, settings: &Settings) -> Result<Self> {
+    pub(crate) fn open(
+        program: &Path,
+        out: &Path,
+        settings: &Settings,
+        look: Look,
+    ) -> Result<Self> {
         let place = Place {
             program: program.to_owned(),
             home: TempDir::new()?,
             out: out.to_owned(),
             stage: Stage::new()?,
+            look,
         };
         SettingsFile::new(Places::under(place.home.path()).settings).save(settings)?;
         Ok(Self {
@@ -111,8 +118,8 @@ impl App {
         self.running.driver.screenshot(&path)
     }
 
-    pub(crate) fn check_user_undisturbed(&self) -> Result<()> {
-        self.running.watch.check()
+    pub(crate) fn check_user_undisturbed(&mut self) -> Result<()> {
+        self.running.watch.end()
     }
 
     pub(crate) fn close(mut self) -> Result<()> {
@@ -138,7 +145,7 @@ impl Place {
         })?;
         Ok(Running {
             driver: Driver::new(to_app, from_app, PATIENCE),
-            watch: Watch::start(process.id()),
+            watch: Watch::start(process.id(), self.look),
             process,
         })
     }
@@ -149,6 +156,6 @@ impl Running {
         self.driver.quit()?;
         let code = self.process.wait()?;
         ensure!(code == 0, "the app ended with exit code {code}");
-        self.watch.check()
+        self.watch.end()
     }
 }

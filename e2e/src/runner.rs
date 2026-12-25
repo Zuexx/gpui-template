@@ -7,7 +7,7 @@ use anyhow::{Context as _, Result, ensure};
 use gpui_template_core::{AppearanceChoice, LanguageChoice, Settings};
 
 use crate::app::App;
-use crate::stage;
+use crate::stage::{self, Look};
 
 const PACKAGE: &str = env!("CARGO_MANIFEST_DIR");
 const START: Settings = Settings {
@@ -45,7 +45,7 @@ fn run(flows: &[Flow]) -> Result<bool> {
     for flow in chosen {
         let started = Instant::now();
         let out = Path::new(PACKAGE).join("out").join(flow.name);
-        let result = play(flow, &program, &out);
+        let result = play(flow, &program, &out, stage::disturbance);
         let took = started.elapsed().as_secs_f32();
         match result {
             Ok(()) => println!("ok      {} ({took:.1}s)", flow.name),
@@ -73,9 +73,9 @@ pub fn choose(flows: &[Flow], name: Option<&str>) -> Result<Vec<Flow>> {
     Ok(chosen)
 }
 
-pub fn play(flow: Flow, program: &Path, out: &Path) -> Result<()> {
+pub fn play(flow: Flow, program: &Path, out: &Path, look: Look) -> Result<()> {
     empty(out).with_context(|| format!("cannot empty {}", out.display()))?;
-    let mut app = App::open(program, out, &START)?;
+    let mut app = App::open(program, out, &START, look)?;
     if let Err(error) = (flow.run)(&mut app) {
         let error = match app.screenshot_of_failure() {
             Ok(()) => error,
