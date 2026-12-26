@@ -5,6 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[lib]
+name = "app_core"
+
 [dependencies]
 dirs.workspace = true
 serde.workspace = true

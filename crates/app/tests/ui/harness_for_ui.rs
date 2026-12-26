@@ -1,8 +1,8 @@
 use std::fs;
 
+use app_core::Settings;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{Pixels, Size, TestAppContext, WindowAppearance};
-use gpui_template_core::Settings;
 
 use crate::harness::{Home, Screen, System, sidebar_link};
 

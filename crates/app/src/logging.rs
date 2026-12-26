@@ -4,12 +4,12 @@ use std::io::{self, Write as _};
 use std::panic;
 use std::path::{Path, PathBuf};
 
+use app_core::Places;
 use flexi_logger::writers::{ArcFileLogWriter, FileLogWriter, LogWriter};
 use flexi_logger::{
     Cleanup, Criterion, DeferredNow, FileSpec, FlexiLoggerError, Logger, LoggerHandle, Naming,
     detailed_format,
 };
-use gpui_template_core::Places;
 use log::{LevelFilter, Record};
 
 use crate::APP_NAME;

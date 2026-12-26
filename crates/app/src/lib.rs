@@ -16,8 +16,8 @@ pub use preferences::{Preferences, Speaks};
 pub use shell::Shell;
 pub use window::{WINDOW_MIN_SIZE, WINDOW_SIZE, window_options};
 
+use app_core::SettingsFile;
 use gpui_kit::{App, WindowAppearance};
-use gpui_template_core::SettingsFile;
 
 pub const APP_NAME: &str = "GPUI Template";
 

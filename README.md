@@ -1,6 +1,6 @@
 # GPUI Template
 
-用純 Rust 快速開新桌面 app 的起點，UI 用 [GPUI](https://github.com/zed-industries/gpui) 和 [gpui-kit](https://github.com/longbridge/gpui-kit)。沒有 WebView，也不需要 Node。支援 Windows、macOS。
+純 Rust 的桌面 app，UI 用 [GPUI](https://github.com/zed-industries/gpui) 和 [gpui-kit](https://github.com/longbridge/gpui-kit)。沒有 WebView，也不需要 Node。支援 Windows、macOS。
 
 ## 需要
 - [Rust](https://rustup.rs/)。版本鎖在 `rust-toolchain.toml`，rustup 會自己裝。
@@ -24,8 +24,8 @@
 ## 資料夾結構
 
 ```
-crates/core/         邏輯、設定檔、中英切換。不能依賴 GPUI，tests/no_gpui.rs 會擋
-crates/app/
+crates/core/         邏輯、設定檔、中英切換，程式裡叫 app_core。不能依賴 GPUI，tests/no_gpui.rs 會擋
+crates/app/          畫面，程式裡叫 app
   src/main.rs        開視窗
   src/shell.rs       標題列、側邊欄、換頁
   src/greet_page.rs  打招呼頁
@@ -65,7 +65,7 @@ docs/specs, plans    規格與計畫
 
 同時開兩個 app 時各寫各的：第二個寫進 `gpui-template-2`，最多到 `-9`。檔案打不開、舊檔刪不掉時也換下一個資料夾，新的 log 第一行會寫原因。所以找 log 時每個資料夾的 `rCURRENT.log` 都要打開，比最後一個有時間的行，最晚的才是剛才那個。不要看檔案的修改時間：app 還開著時，Windows 顯示的是舊的。
 
-要找 app 為什麼當掉，在每個 `rCURRENT.log` 搜尋 `panicked at`，用那一行的時間認是哪一次。不要只看檔尾：當掉後重開過的話，後面還有新的 log。原因寫在 `panicked at` 的下一行，再後面是幾十行沒有時間的 backtrace。同一次當掉可能有連著兩個 `panicked at`，下一行寫 `cannot unwind` 的那個不是原因，看它前面那個。
+要找 app 為什麼當掉，在每個資料夾的全部 `.log` 檔搜尋 `panicked at`，用那一行的時間認是哪一次。舊檔（`r00000.log` 這類）也要找：當掉後又寫滿 5 MB 的話，那一行已經換到舊檔裡。也不要只看檔尾：當掉後重開過的話，後面還有新的 log。原因寫在 `panicked at` 的下一行，再後面是幾十行沒有時間的 backtrace。同一次當掉可能有連著兩個 `panicked at`，下一行寫 `cannot unwind` 的那個不是原因，看它前面那個。
 
 `.lock` 檔用來記住資料夾有人在用，不用理它。資料夾建不起來或九個都不能用時改寫到 stderr，app 照常打開；Windows 正式版沒有終端機，這時要從別的程式接走 stderr 才看得到。
 

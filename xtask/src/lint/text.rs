@@ -36,7 +36,7 @@ pub fn check(source: &Source) -> Vec<(usize, Rule)> {
             let translated = groups
                 .last()
                 .is_some_and(|group| group.translates && group.commas < LANGUAGES);
-            if !translated {
+            if !translated && !is_app_name(&source.code[..index]) {
                 found.push((token.offset, Rule::UntranslatedText));
             }
         }
@@ -47,6 +47,11 @@ pub fn check(source: &Source) -> Vec<(usize, Rule)> {
 fn is_translation(before: &[Token]) -> bool {
     matches!(before, [.., name, bang]
         if bang.kind == TokenKind::Bang && (name.is_ident("tr") || name.is_ident("trf")))
+}
+
+fn is_app_name(before: &[Token]) -> bool {
+    matches!(before, [.., constant, name, _colon, _and, _str, _equals]
+        if constant.is_ident("const") && name.is_ident("APP_NAME"))
 }
 
 fn is_text(token: &Token) -> bool {

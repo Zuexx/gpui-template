@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use gpui_template_core::Places;
+use app_core::Places;
 use log::LevelFilter;
 
 use crate::logging::{KEEP_OLD_FILES, LogPolicy, MAX_FILE_BYTES, Sink, log_policy};

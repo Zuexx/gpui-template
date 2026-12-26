@@ -1,7 +1,7 @@
+use app::Speaks as _;
+use app_core::Lang;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::{TestAppContext, WindowAppearance};
-use gpui_template::Speaks as _;
-use gpui_template_core::Lang;
 
 use crate::harness::{Home, Screen, System};
 

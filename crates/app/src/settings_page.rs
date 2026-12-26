@@ -1,9 +1,9 @@
+use app_core::{AppearanceChoice, LanguageChoice, Settings, Text, tr};
 use gpui_kit::component::button::Button;
 use gpui_kit::component::label::Label;
 use gpui_kit::component::{ActiveTheme as _, Selectable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Window};
-use gpui_template_core::{AppearanceChoice, LanguageChoice, Settings, Text, tr};
 
 use crate::page::{FORM_WIDTH, page};
 use crate::{Preferences, Speaks as _};

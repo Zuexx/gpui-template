@@ -1,10 +1,10 @@
+use app_core::{Text, tr};
 use gpui_kit::component::sidebar::{
     Sidebar, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuItem,
 };
 use gpui_kit::component::{ActiveTheme as _, IconName, TitleBar, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Entity, FontWeight, Subscription, Window, div};
-use gpui_template_core::{Text, tr};
 
 use crate::greet_page::GreetPage;
 use crate::settings_page::SettingsPage;

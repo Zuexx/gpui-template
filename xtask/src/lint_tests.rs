@@ -176,7 +176,7 @@ fn chinese_text_outside_the_translation_macros_is_found_where_it_starts() {
 fn both_languages_of_the_translation_macros_are_allowed() {
     for text in [
         r#"tr!("設定", "Settings")"#,
-        r#"gpui_template_core::tr!["中文", "中文",]"#,
+        r#"app_core::tr!["中文", "中文",]"#,
         r#"trf!("你好，{}！", "Hello, {}!", name)"#,
         r#"page(f(a, b), tr!("設定", "Settings"), cx)"#,
         r#"let 名字 = "plain — “text”…";"#,
@@ -195,6 +195,20 @@ fn what_goes_into_a_translation_must_be_translated_too() {
         r#"tr("設定", "Settings")"#,
         r#"other!("設定", "Settings")"#,
         r#"let tr = ("設定", 1);"#,
+    ] {
+        assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
+    }
+}
+
+#[test]
+fn the_name_of_the_app_is_the_same_in_every_language() {
+    let name = r#"pub const APP_NAME: &str = "小鎮";"#;
+    assert_eq!(rules(SCREEN, name), []);
+    for text in [
+        r#"const TITLE: &str = "小鎮";"#,
+        r#"let APP_NAME: &str = "小鎮";"#,
+        r#"const APP_NAME: &[&str] = &["小鎮"];"#,
+        r#"const APP_NAME: &str = "Town"; f("小鎮");"#,
     ] {
         assert_eq!(rules(SCREEN, text), [Rule::UntranslatedText], "{text}");
     }

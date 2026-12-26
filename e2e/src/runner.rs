@@ -4,7 +4,7 @@ use std::time::Instant;
 use std::{fs, io};
 
 use anyhow::{Context as _, Result, ensure};
-use gpui_template_core::{AppearanceChoice, LanguageChoice, Settings};
+use app_core::{AppearanceChoice, LanguageChoice, Settings};
 
 use crate::app::App;
 use crate::stage::{self, Look};

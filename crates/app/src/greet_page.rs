@@ -1,10 +1,10 @@
+use app_core::{GreetError, Greeter, Greeting, Text, tr};
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::label::Label;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Context, Entity, Subscription, Window, div, phi, px};
-use gpui_template_core::{GreetError, Greeter, Greeting, Text, tr};
 
 use crate::page::{FORM_WIDTH, page};
 use crate::{Preferences, Speaks as _};

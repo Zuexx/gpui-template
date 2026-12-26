@@ -5,8 +5,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use gpui_template::{log_policy, start_logging};
-use gpui_template_core::Places;
+use app::{log_policy, start_logging};
+use app_core::Places;
 use tempfile::TempDir;
 
 const HOME: &str = "LOG_TEST_HOME";

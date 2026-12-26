@@ -1,13 +1,13 @@
 use std::fs;
 use std::path::PathBuf;
 
+use app::{Shell, WINDOW_SIZE};
+use app_core::{Places, SettingsFile};
 use gpui_kit::base::Root;
 use gpui_kit::test::{ElementSnapshot, TestWindowExt as _};
 use gpui_kit::{
     App, AppContext as _, Pixels, Size, TestAppContext, Window, WindowAppearance, WindowHandle,
 };
-use gpui_template::{Shell, WINDOW_SIZE};
-use gpui_template_core::{Places, SettingsFile};
 use tempfile::TempDir;
 
 pub struct Home {
@@ -47,7 +47,7 @@ impl System {
 
     pub fn start(self, home: &Home, cx: &mut TestAppContext) {
         cx.update(|cx| {
-            gpui_template::start(home.file(), Some(self.locale.into()), self.appearance, cx);
+            app::start(home.file(), Some(self.locale.into()), self.appearance, cx);
         });
     }
 }

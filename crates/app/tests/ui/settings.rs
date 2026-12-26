@@ -1,7 +1,7 @@
+use app::Preferences;
+use app_core::{AppearanceChoice, LanguageChoice};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::{TestAppContext, WindowAppearance};
-use gpui_template::Preferences;
-use gpui_template_core::{AppearanceChoice, LanguageChoice};
 
 use crate::harness::{Home, Screen};
 

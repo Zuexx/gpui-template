@@ -1,6 +1,6 @@
+use app_core::{AppearanceChoice, Lang, Settings, SettingsFile};
 use gpui_kit::component::{Theme, ThemeMode, set_locale};
 use gpui_kit::{App, Global, WindowAppearance};
-use gpui_template_core::{AppearanceChoice, Lang, Settings, SettingsFile};
 
 pub struct Preferences {
     file: SettingsFile,

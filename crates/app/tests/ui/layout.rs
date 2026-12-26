@@ -1,5 +1,5 @@
+use app::{WINDOW_MIN_SIZE, WINDOW_SIZE, window_options};
 use gpui_kit::TestAppContext;
-use gpui_template::{WINDOW_MIN_SIZE, WINDOW_SIZE, window_options};
 
 use crate::harness::{Home, Screen};
 
